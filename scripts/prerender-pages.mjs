@@ -93,6 +93,19 @@ const PAGES = [
     robots: "noindex, follow",
   },
   {
+    route: "moses",
+    title: "Beginners' AI Bootcamp for Small Business Owners | Ajyle AI",
+    description:
+      "A two-day live online AI bootcamp for beginners running a small business. Get AI drafting your own emails and proposals, and check every word yourself.",
+    ogTitle: "Beginners' AI Bootcamp for Small Business Owners | Ajyle AI",
+    image: `${ORIGIN}/og-image.png`,
+    imageAlt: "Ajyle AI. AI you can stand behind.",
+    noscript: "This page needs JavaScript. Please turn it on, or visit ajyle.ai to get in touch.",
+    siteFonts: true,
+    // Demo page built live: not linked from the site and kept out of search
+    robots: "noindex, nofollow",
+  },
+  {
     route: "privacy-policy",
     title: "Privacy Policy | Ajyle AI",
     description:

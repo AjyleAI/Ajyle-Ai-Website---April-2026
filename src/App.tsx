@@ -15,6 +15,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ReclaimYourTime from "./pages/ReclaimYourTime";
 import ReclaimYourTimeBootcamp from "./pages/ReclaimYourTimeBootcamp";
 import ReclaimYourTimeWebinar from "./pages/ReclaimYourTimeWebinar";
+import MosesDemo from "./pages/moses/MosesDemo";
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -49,6 +50,8 @@ export default function App() {
         <Route path="/reclaimyourtime" element={<Titled title="What Is Manual Work Costing You? | Ajyle AI"><ReclaimYourTime /></Titled>} />
         <Route path="/reclaim-your-time-workshop" element={<Titled title="Reclaim Your Time Workshop | Ajyle AI"><ReclaimYourTimeBootcamp /></Titled>} />
         <Route path="/hidden-cost" element={<ReclaimYourTimeWebinar />} />
+        {/* Demo page: not linked from the site, noindex */}
+        <Route path="/moses" element={<MosesDemo />} />
 
         {/* Main site with navbar and footer */}
         <Route
