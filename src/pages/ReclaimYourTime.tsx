@@ -28,8 +28,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Copy from Cee (12 Dec 2026)
 const ESTIMATE_MSG     = "Your number is an estimate, built from the ranges you picked.";
-const PENDING_MSG      = "Nearly there. Check your inbox for an email asking you to confirm. The series starts once you do. If it's not there, look in Promotions or spam.";
-const SERVER_ERROR_MSG = "Sorry, something went wrong on our side. Your details are fine, so please try again a little later.";
+const PENDING_MSG      = "Nearly there. Check your inbox for an email asking you to confirm. Nothing else gets sent until you do. If it's not there, look in Promotions or spam.";
+const SERVER_ERROR_MSG = "Sorry, something went wrong on our side. Please try again a little later.";
 const EMAIL_ERROR_MSG  = "That didn't go through. Check your email address and try again.";
 
 // Free call booking. /book redirects to Zoom Scheduler and keeps the query string.
