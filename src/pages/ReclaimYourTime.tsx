@@ -14,9 +14,9 @@ const TASKS = [
 
 const HOUR_OPTIONS = [
   { label: "0 hrs",    value: 0 },
-  { label: "1–2 hrs",  value: 1.5 },
-  { label: "3–5 hrs",  value: 4 },
-  { label: "6–10 hrs", value: 8 },
+  { label: "1 to 2 hrs",  value: 1.5 },
+  { label: "3 to 5 hrs",  value: 4 },
+  { label: "6 to 10 hrs", value: 8 },
   { label: "10+ hrs",  value: 12 },
 ];
 
@@ -51,10 +51,12 @@ const CARD_SHAD = "0 1px 4px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04)";
 // ─── INJECTED CSS ─────────────────────────────────────────────────────────────
 
 const PAGE_CSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
-
   .ryt-root *, .ryt-root *::before, .ryt-root *::after { box-sizing: border-box; }
   .ryt-root { -webkit-font-smoothing: antialiased; }
+  .ryt-sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
 
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -305,7 +307,7 @@ export default function ReclaimYourTime() {
             </h1>
 
             <p className="ryt-hook-3" style={{ fontSize: 17, lineHeight: 1.65, color: T3, margin: "0 0 48px", maxWidth: 320, marginLeft: "auto", marginRight: "auto" }}>
-              Six questions. Ninety seconds. One number.
+              Seven quick questions, then your number.
             </p>
 
             <div className="ryt-hook-4" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
@@ -413,7 +415,7 @@ export default function ReclaimYourTime() {
             </div>
 
             <p style={{ fontSize: 15, color: T2, margin: "0 0 6px", lineHeight: 1.65 }}>You already knew some of this. Now you can see it.</p>
-            <p style={{ fontSize: 15, color: T3, margin: "0 0 32px", lineHeight: 1.65 }}>This is what manual work costs your business every year.</p>
+            <p style={{ fontSize: 15, color: T3, margin: "0 0 32px", lineHeight: 1.65 }}>This is what your time on these six jobs costs your business every year.</p>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 6 }}>
               <ResultCard label="Hours / week"  value={totalWeekly.toFixed(1)}  suffix="hrs" tier={1} />
@@ -422,7 +424,7 @@ export default function ReclaimYourTime() {
             <p style={{ fontSize: 11, fontFamily: "'Space Mono', monospace", color: T5, textAlign: "right", margin: "0 0 10px", letterSpacing: "0.04em" }}>
               {totalWeekly.toFixed(1)} hrs/week × 52 ÷ 12
             </p>
-            <ResultCard label="Annual cost to your business" value={`£${annualCost.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`} tier={3} />
+            <ResultCard label="Annual cost of these six jobs" value={`£${annualCost.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`} tier={3} />
 
             <p style={{ fontSize: 14, color: T3, margin: "22px 0 40px", lineHeight: 1.65, fontStyle: "italic" }}>Here's where to start winning some of it back.</p>
             <div style={{ display: "flex", justifyContent: "center" }}>
@@ -483,10 +485,13 @@ export default function ReclaimYourTime() {
               </div>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
                 <Btn onClick={handleSubmit} disabled={!email || submitting}>
-                  {submitting ? "Sending..." : "Send me the series"}
+                  {submitting ? "Sending" : "Send me the series"}
                 </Btn>
               </div>
               <p style={{ fontSize: 12, color: T5 }}>No spam. Unsubscribe in one click.</p>
+              <p style={{ fontSize: 12, color: T5, marginTop: 8 }}>
+                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: T3, textDecoration: "underline" }}>Privacy policy<span className="ryt-sr"> (opens in a new tab)</span></a>
+              </p>
             </div>
           </div>
         )}
@@ -510,7 +515,7 @@ export default function ReclaimYourTime() {
 
             <div style={{ background: "rgba(232,72,85,0.05)", border: "1px solid rgba(232,72,85,0.20)", borderRadius: 14, padding: "28px 24px 24px", marginBottom: 24, boxShadow: "0 8px 36px rgba(232,72,85,0.10)" }}>
               <div style={{ fontSize: 10, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.18em", color: "rgba(232,72,85,0.60)", marginBottom: 14 }}>
-                Annual cost to your business
+                Annual cost of these six jobs
               </div>
               <div style={{ fontSize: "clamp(44px, 11vw, 60px)", fontWeight: 700, fontFamily: "'Space Mono', monospace", color: RED, letterSpacing: "-0.025em", lineHeight: 1, marginBottom: 12 }}>
                 £{annualCost.toLocaleString("en-GB", { maximumFractionDigits: 0 })}

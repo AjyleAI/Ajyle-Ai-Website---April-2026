@@ -13,7 +13,6 @@ import LetsTalkPage from "./site/LetsTalkPage";
 import TrainingPage from "./site/TrainingPage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ReclaimYourTime from "./pages/ReclaimYourTime";
-import ReclaimYourTimeBootcamp from "./pages/ReclaimYourTimeBootcamp";
 import ReclaimYourTimeWebinar from "./pages/ReclaimYourTimeWebinar";
 
 function ScrollToTop() {
@@ -47,7 +46,8 @@ export default function App() {
       <Routes>
         {/* Full-screen campaign pages: no navbar/footer */}
         <Route path="/reclaimyourtime" element={<Titled title="What Is Manual Work Costing You? | Ajyle AI"><ReclaimYourTime /></Titled>} />
-        <Route path="/reclaim-your-time-workshop" element={<Titled title="Reclaim Your Time Workshop | Ajyle AI"><ReclaimYourTimeBootcamp /></Titled>} />
+        {/* Past event page (27 May 2025), retired 12 Dec 2026: sends visitors to the Hidden Cost Audit. Also redirected in vercel.json. */}
+        <Route path="/reclaim-your-time-workshop" element={<Navigate to="/hidden-cost" replace />} />
         <Route path="/hidden-cost" element={<ReclaimYourTimeWebinar />} />
 
         {/* Main site with navbar and footer */}

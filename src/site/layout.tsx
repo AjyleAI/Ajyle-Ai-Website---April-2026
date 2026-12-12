@@ -18,8 +18,8 @@ export function SiteNav() {
   useEffect(() => setOpen(false), [pathname]);
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex min-h-[44px] items-center font-display text-[15px] font-medium no-underline transition-colors ${
-      isActive ? "text-navy underline decoration-teal decoration-2 underline-offset-[6px]" : "text-navy hover:text-slate"
+    `inline-flex min-h-[44px] items-center font-display text-[15px] no-underline transition-colors ${
+      isActive ? "font-semibold text-navy underline decoration-teal decoration-2 underline-offset-[6px]" : "font-medium text-navy hover:text-slate"
     }`;
 
   return (
@@ -117,7 +117,7 @@ export function SiteFooter() {
           <h2 className="mb-2 font-display text-sm font-semibold text-navy">More</h2>
           <ul className="space-y-0.5">
             <li><Link className={a} to="/reclaimyourtime">See What Manual Work Costs You</Link></li>
-            <li><a className={a} href="/academy/">Solopreneurs AI Academy</a></li>
+            <li><a className={a} href="/academy/">Solopreneur AI Academy</a></li>
             <li><a className={a} href={TRUSTPILOT_URL} target="_blank" rel="noopener noreferrer">Reviews on Trustpilot</a></li>
             <li><a className={a} href="https://www.linkedin.com/in/ade-shokoya/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
             <li><a className={a} href="https://www.ajyle.ai/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy policy</a></li>

@@ -99,8 +99,8 @@ async function mailchimpUpsertMember(email: string, firstName: string): Promise<
   });
 
   if (!res.ok) {
-    const err = await res.text();
-    console.error('Mailchimp upsert failed:', res.status, err);
+    // Status only: Mailchimp's error body can contain the subscriber's email address.
+    console.error('Mailchimp upsert failed:', res.status);
     return false;
   }
   return true;
@@ -120,8 +120,7 @@ async function mailchimpAddTags(email: string, tags: string[]): Promise<boolean>
   });
 
   if (!res.ok) {
-    const err = await res.text();
-    console.error('Mailchimp tag failed:', res.status, err);
+    console.error('Mailchimp tag failed:', res.status);
     return false;
   }
   return true;
@@ -201,7 +200,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'Failed to tag subscriber in Mailchimp' });
   }
 
-  console.log(`Academy signup: ${email} (price=${priceId}, amount=${amount})`);
+  console.log(`Academy signup recorded (price=${priceId}, amount=${amount})`);
   return res.status(200).json({
     success: true,
     email,

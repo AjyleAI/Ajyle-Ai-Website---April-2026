@@ -6,8 +6,6 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ORIGIN = "https://www.ajyle.ai";
-const FONT_URL =
-  "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap";
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -18,10 +16,10 @@ const PAGES = [
     canonical: `${ORIGIN}/reclaimyourtime`,
     title: "Hidden Cost Audit | What Is Manual Work Costing You?",
     description:
-      "Answer six quick questions and get one number: what manual work costs your business each year. Free, private, and nothing is saved.",
+      "Answer seven quick questions and get one number: what manual work costs your business each year. Free, private, and nothing is saved.",
     ogTitle: "Hidden Cost Audit: what is manual work costing your business?",
     image: `${ORIGIN}/hidden-cost/og-image.png`,
-    imageAlt: "Hidden Cost Audit from Ajyle AI. Six questions, ninety seconds, one number.",
+    imageAlt: "Hidden Cost Audit from Ajyle AI. Seven quick questions, then your number.",
     noscript:
       "The Hidden Cost Audit needs JavaScript to calculate your number. Please turn it on, or visit ajyle.ai to get in touch.",
   },
@@ -73,24 +71,12 @@ const PAGES = [
     route: "reclaimyourtime",
     title: "What Is Manual Work Costing You? | Ajyle AI",
     description:
-      "Answer six quick questions about your week and see what manual work costs your business each year. Free, and no signup needed to see your number.",
+      "Answer seven quick questions about your week and see what manual work costs your business each year. Free, and no signup needed to see your number.",
     ogTitle: "Reclaim Your Time: what is manual work costing your business?",
     image: `${ORIGIN}/reclaimyourtime/og-image.png`,
-    imageAlt: "Reclaim Your Time from Ajyle AI. Six questions, ninety seconds, one number.",
+    imageAlt: "Reclaim Your Time from Ajyle AI. Seven quick questions, then your number.",
     noscript:
       "This calculator needs JavaScript to work out your number. Please turn it on, or visit ajyle.ai to get in touch.",
-  },
-  {
-    route: "reclaim-your-time-workshop",
-    title: "Reclaim Your Time Workshop | Ajyle AI",
-    description:
-      "Answer six quick questions about your week and see what manual work costs your business each year.",
-    ogTitle: "Reclaim Your Time: what is manual work costing your business?",
-    image: `${ORIGIN}/reclaimyourtime/og-image.png`,
-    imageAlt: "Reclaim Your Time from Ajyle AI. Six questions, ninety seconds, one number.",
-    noscript: "This page needs JavaScript. Please turn it on, or visit ajyle.ai to get in touch.",
-    // Past event page: kept reachable for old links, but out of search results
-    robots: "noindex, follow",
   },
   {
     route: "privacy-policy",
@@ -144,11 +130,6 @@ for (const p of PAGES) {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${esc(p.imageAlt)}" />
-${p.siteFonts ? "" : `
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="${FONT_URL}" data-ryt-font="1" media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href="${FONT_URL}" /></noscript>`}
     <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   `;
   out = out.replace("</head>", `${head}</head>`);

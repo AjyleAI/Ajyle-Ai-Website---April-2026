@@ -18,16 +18,15 @@ const TASKS = [
 
 const HOUR_OPTIONS = [
   { label: "0 hrs",    value: 0 },
-  { label: "1–2 hrs",  value: 1.5 },
-  { label: "3–5 hrs",  value: 4 },
-  { label: "6–10 hrs", value: 8 },
+  { label: "1 to 2 hrs",  value: 1.5 },
+  { label: "3 to 5 hrs",  value: 4 },
+  { label: "6 to 10 hrs", value: 8 },
   { label: "10+ hrs",  value: 12 },
 ];
 
 const RATE_CHIPS = [50, 75, 100, 150, 200];
-const WEBINAR_URL = "https://aiworkshop.ajyle.ai/";
-const FONT_URL =
-  "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap";
+// Free call booking. /book redirects to Zoom Scheduler and keeps the query string.
+const BOOK_URL = "/book?source=hidden-cost";
 
 // ─── TOKENS ──────────────────────────────────────────────────────────────────
 // All text colours pass WCAG AA (4.5:1) on white and on the light panel.
@@ -172,16 +171,17 @@ function StepLabel({ num, total }: { num: number; total: number }) {
 }
 
 function ResultCard({
-  label, value, suffix, tier,
+  label, value, suffix, tier, neutral = false,
 }: {
-  label: string; value: string; suffix?: string; tier: 1 | 2 | 3;
+  label: string; value: string; suffix?: string; tier: 1 | 2 | 3; neutral?: boolean;
 }) {
   const cfg = {
     1: { bg: "#fff",                 bdr: CARD_BDR,               lbl: T4,       val: TEAL, sz: "clamp(22px,6.2vw,32px)",  pad: "20px 14px", glow: CARD_SHAD                          },
     2: { bg: "#fff",                 bdr: CARD_BDR,               lbl: T4,       val: TEAL, sz: "clamp(22px,6.2vw,34px)",  pad: "20px 14px", glow: CARD_SHAD                          },
     3: { bg: "rgba(232,72,85,0.05)", bdr: "rgba(232,72,85,0.30)", lbl: RED_TEXT, val: RED,  sz: "clamp(44px,12vw,64px)",   pad: "28px 20px", glow: "0 12px 48px rgba(232,72,85,0.14)" },
   } as const;
-  const c = cfg[tier];
+  // A £0 result is not an alarm, so the big card drops the red for the neutral card style.
+  const c = neutral && tier === 3 ? { ...cfg[1], val: T1, pad: cfg[3].pad } : cfg[tier];
   // Long figures (very high rates) step down so the number never breaks mid-digit.
   const bigSize = value.length <= 8 ? "clamp(44px,12vw,64px)" : value.length <= 10 ? "clamp(32px,9vw,52px)" : "clamp(24px,6.5vw,40px)";
   const size = tier === 3 ? bigSize : c.sz;
@@ -215,11 +215,6 @@ export default function ReclaimYourTimeWebinar() {
   const [showCustomRate, setShowCustomRate] = useState(false);
   const [taskHours, setTaskHours]           = useState<Record<string, number>>({});
   const [fade, setFade]                     = useState(true);
-  // Registered view can be opened straight from the email: ?registered=yes
-  const [registered, setRegistered] = useState<boolean>(() => {
-    try { return new URLSearchParams(window.location.search).get("registered") === "yes"; }
-    catch { return false; }
-  });
 
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -228,6 +223,7 @@ export default function ReclaimYourTimeWebinar() {
   const totalWeekly:  number = (Object.values(taskHours) as number[]).reduce((s, v) => s + v, 0);
   const annualCost:   number = totalWeekly * 52 * hourlyRate;
   const totalMonthly: number = annualCost / 12 / hourlyRate;  // hours/month for display
+  const isZero: boolean = annualCost === 0;  // £0 result: neutral styling and its own wording
 
   const reducedMotion = () => {
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
@@ -245,14 +241,9 @@ export default function ReclaimYourTimeWebinar() {
   const currentTask = TASKS[taskIdx];
   const canProceed  = currentTask ? taskHours[currentTask.id] !== undefined : true;
 
-  // Page title and fonts (static tags are also written at build time)
+  // Page title (static tags are also written at build time). Fonts are self-hosted via /fonts/fonts.css.
   useEffect(() => {
     document.title = PAGE_TITLE;
-    if (!document.querySelector('link[data-ryt-font]')) {
-      const l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = FONT_URL; l.setAttribute("data-ryt-font", "1");
-      document.head.appendChild(l);
-    }
   }, []);
 
   // Move focus to the new screen heading so screen reader and keyboard users
@@ -312,7 +303,7 @@ export default function ReclaimYourTimeWebinar() {
             </h1>
 
             <p className="ryt-hook-3" style={{ fontSize: 20, lineHeight: 1.55, color: T3, margin: "0 auto 40px", maxWidth: 420, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
-              Six questions. Ninety seconds. One number.
+              Seven quick questions, then your number.
             </p>
 
             <div className="ryt-hook-4" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
@@ -416,14 +407,16 @@ export default function ReclaimYourTimeWebinar() {
         {/* ── RESULTS ───────────────────────────────────────────────────── */}
         {screen === 8 && (
           <div style={{ textAlign: "center" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", background: "rgba(232,72,85,0.07)", border: "1px solid rgba(232,72,85,0.30)", borderRadius: 999, padding: "8px 18px", marginBottom: 22 }}>
-              <span style={{ fontSize: 13, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.14em", color: RED_TEXT, fontWeight: 700 }}>Your number</span>
+            <div style={{ display: "inline-flex", alignItems: "center", background: isZero ? "rgba(0,0,0,0.04)" : "rgba(232,72,85,0.07)", border: isZero ? `1px solid ${CARD_BDR}` : "1px solid rgba(232,72,85,0.30)", borderRadius: 999, padding: "8px 18px", marginBottom: 22 }}>
+              <span style={{ fontSize: 13, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.14em", color: isZero ? T3 : RED_TEXT, fontWeight: 700 }}>Your number</span>
             </div>
 
-            <h1 tabIndex={-1} style={{ ...h1Base, fontSize: 20, fontWeight: 600, lineHeight: 1.5, color: T2, margin: "0 0 6px", fontFamily: "'Inter', sans-serif" }}>
-              You already knew some of this. Now you can see it.
+            <h1 tabIndex={-1} style={{ ...h1Base, fontSize: 20, fontWeight: 600, lineHeight: 1.5, color: T2, margin: "0 0 6px", fontFamily: "'Inter', sans-serif", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+              {isZero ? "Here's your number." : "You already knew some of this. Now you can see it."}
             </h1>
-            <p style={{ fontSize: 18, color: T3, margin: "0 0 28px", lineHeight: 1.55 }}>This is what manual work costs your business every year.</p>
+            <p style={{ fontSize: 18, color: T3, margin: "0 0 28px", lineHeight: 1.55 }}>
+              {isZero ? "Worked out from your hourly rate and the hours you picked." : "This is what your time on these six jobs costs your business every year."}
+            </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 8 }}>
               <ResultCard label="Hours / week"  value={totalWeekly.toFixed(1)}  suffix="hrs" tier={1} />
@@ -432,72 +425,52 @@ export default function ReclaimYourTimeWebinar() {
             <p style={{ fontSize: 13, fontFamily: "'Space Mono', monospace", color: T4, textAlign: "right", margin: "0 0 12px", letterSpacing: "0.02em" }}>
               {totalWeekly.toFixed(1)} hrs/week × 52 ÷ 12
             </p>
-            <ResultCard label="Annual cost to your business" value={`£${annualCost.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`} tier={3} />
+            <ResultCard label="Annual cost of these six jobs" value={`£${annualCost.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`} tier={3} neutral={isZero} />
 
-            <section aria-labelledby="ryt-webinar-h" style={{ background: "#F4F6FA", border: "1px solid rgba(0,0,0,0.10)", borderRadius: 14, padding: "24px 20px 24px", margin: "28px 0 0", textAlign: "left" }}>
+            <section aria-labelledby="ryt-call-h" style={{ background: "#F4F6FA", border: "1px solid rgba(0,0,0,0.10)", borderRadius: 14, padding: "24px 20px 24px", margin: "28px 0 0", textAlign: "left" }}>
               <p style={{ fontSize: 13, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.1em", color: TEAL, marginBottom: 12, fontWeight: 700, lineHeight: 1.4 }}>
-                Wednesday 21 October, 7.30pm BST
+                Free 30-minute call
               </p>
-
-              {!registered ? (
+              {!isZero ? (
                 <>
-                  <h2 id="ryt-webinar-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
-                    Let's start getting that back.
+                  <h2 id="ryt-call-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                    So where would you start?
                   </h2>
                   <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
-                    Claude for Business Owners. One hour, live, free.
+                    Somewhere in that number could be the first job you hand to AI. It's worth knowing which one before you spend money on tools.
                   </p>
                   <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
-                    I'll show an AI agent clearing an inbox. And a call turned into a proposal in about five minutes.
+                    That's what the call is for. I'm Ade, and I'll get to know your business and where your time goes. Then I'll tell you honestly where AI could help and where it wouldn't.
                   </p>
-                  <p style={{ fontSize: 17, color: T2, margin: "0 0 22px", lineHeight: 1.6 }}>
-                    Join live and you'll get a free AI Workflow Map. It shows the first three jobs to hand to AI in your business.
-                  </p>
-                  <a
-                    href={WEBINAR_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ryt-btn"
-                    style={{ background: GRAD, color: "#fff", padding: "17px 24px", minHeight: 56, borderRadius: 10, fontSize: 19, fontWeight: 700, fontFamily: "'Manrope', sans-serif", boxShadow: "0 4px 20px rgba(0,99,153,0.22)", letterSpacing: "0.2px", lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", textDecoration: "none" }}
-                  >
-                    Reserve my free spot<span className="ryt-sr"> (opens in a new tab)</span>
-                  </a>
-                  <p style={{ fontSize: 15, color: T4, margin: "12px 0 0", textAlign: "center", lineHeight: 1.55 }}>
-                    Free to attend. No card needed. Opens in a new tab, so your number stays here.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setRegistered(true)}
-                    className="ryt-ghost"
-                    style={{ display: "block", width: "100%", marginTop: 20, background: "none", border: "1px solid rgba(0,99,153,0.55)", borderRadius: 10, padding: "12px 16px", minHeight: 48, color: TEAL, fontWeight: 600, fontSize: 16, fontFamily: "'Inter', sans-serif", cursor: "pointer" }}
-                  >
-                    I'm already registered
-                  </button>
                 </>
               ) : (
                 <>
-                  <h2 id="ryt-webinar-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
-                    See you on Wednesday 21 October.
+                  <h2 id="ryt-call-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                    Nothing showing up. That's useful to know too.
                   </h2>
                   <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
-                    Bring this number with you. Write it down or screenshot it.
+                    So these six jobs aren't what's filling your week. If something else is, that's what the call is for.
                   </p>
                   <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
-                    Join live and you'll get a free AI Workflow Map. It shows the first three jobs to hand to AI in your business.
+                    I'm Ade, and I'll get to know your business and where your time goes. Then I'll tell you honestly where AI could help and where it wouldn't.
                   </p>
-                  <p style={{ fontSize: 15, color: T4, margin: 0, lineHeight: 1.55 }}>
-                    Live online, 7.30pm to 8.30pm BST.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setRegistered(false)}
-                    className="ryt-ghost"
-                    style={{ display: "block", width: "100%", marginTop: 20, background: "none", border: "1px solid rgba(0,99,153,0.55)", borderRadius: 10, padding: "12px 16px", minHeight: 48, color: TEAL, fontWeight: 600, fontSize: 16, fontFamily: "'Inter', sans-serif", cursor: "pointer" }}
-                  >
-                    I haven't registered yet
-                  </button>
                 </>
               )}
+              <p style={{ fontSize: 17, color: T2, margin: "0 0 22px", lineHeight: 1.6 }}>
+                You'll leave clear on your next steps. What you do with them is up to you.
+              </p>
+              <a
+                href={BOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ryt-btn"
+                style={{ background: GRAD, color: "#fff", padding: "17px 24px", minHeight: 56, borderRadius: 10, fontSize: 19, fontWeight: 700, fontFamily: "'Manrope', sans-serif", boxShadow: "0 4px 20px rgba(0,99,153,0.22)", letterSpacing: "0.2px", lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", textDecoration: "none" }}
+              >
+                Book my free call<span className="ryt-sr"> (opens in a new tab)</span>
+              </a>
+              <p style={{ fontSize: 15, color: T4, margin: "12px 0 0", textAlign: "center", lineHeight: 1.55, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+                {isZero ? "Opens in a new tab, so this page stays open." : "Opens in a new tab, so your number stays here."}
+              </p>
             </section>
             <p style={{ fontSize: 14, color: T4, margin: "16px 0 0", lineHeight: 1.6 }}>
               Your number is an estimate, built from the ranges you picked. This page doesn't save your answers.

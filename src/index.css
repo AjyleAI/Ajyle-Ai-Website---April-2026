@@ -1,5 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap');
 @import "tailwindcss";
+
+/* Fonts are self-hosted: see public/fonts/fonts.css, linked from index.html. */
 
 @theme {
   /* Ajyle AI brand (Brand Guide v2.0) used by the PACE site */
@@ -15,26 +16,18 @@
   --color-line-strong: #CFD8E6;
   --animate-rise: rise .9s cubic-bezier(.2,.7,.2,1) both;
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
-  --font-headline: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-  
-  --color-primary: #006399;
-  --color-primary-container: #00a6fb;
-  --color-on-primary-container: #00385a;
-  --color-surface: #f8f9ff;
-  --color-on-surface: #0e1c2e;
-  --color-on-surface-variant: #3e4851;
-  --color-surface-container-low: #eff3ff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-highest: #d5e3fc;
-  --color-outline-variant: #bec7d3;
-  --color-error: #ba1a1a;
 }
 
 @layer base {
   body {
-    @apply bg-surface text-on-surface font-body antialiased;
+    @apply bg-white text-navy font-sans-brand antialiased;
+  }
+}
+
+/* Respect reduced motion: show the final state of the hero rise straight away. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
   }
 }
 

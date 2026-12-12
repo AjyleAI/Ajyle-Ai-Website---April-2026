@@ -1,5 +1,7 @@
 import { motion } from "motion/react";
 
+const LAST_UPDATED = "12 December 2026";
+
 export default function PrivacyPolicy() {
   const fadeIn = {
     initial: { opacity: 0, y: 20 },
@@ -40,11 +42,11 @@ export default function PrivacyPolicy() {
               </div>
               <div>
                 <h3 className="mt-6 mb-2 font-display text-[22px] font-semibold leading-[1.3]">b. Data collected automatically:</h3>
-                <p className="text-slate">IP address, browser type, device information, and activity on our website (page views, time on site). We use Google Analytics, Meta Pixel, and similar tools to understand how our site is used and to run remarketing.</p>
+                <p className="text-slate">IP address, browser type, device information and the pages you visit. Our hosting and network providers process this to run the site and keep it secure, and we see visit totals (see section 9).</p>
               </div>
               <div>
                 <h3 className="mt-6 mb-2 font-display text-[22px] font-semibold leading-[1.3]">c. Third-party integrations:</h3>
-                <p className="text-slate">If you sign up via tools like Mailchimp, Calendly, or Stripe, those platforms may share relevant data with us to fulfil your request.</p>
+                <p className="text-slate">If you sign up via tools like Mailchimp or Stripe, those platforms may share relevant data with us to fulfil your request.</p>
               </div>
             </div>
           </section>
@@ -58,7 +60,6 @@ export default function PrivacyPolicy() {
               <li>Send updates about courses, events, and tools (with your consent)</li>
               <li>Comply with legal obligations</li>
             </ul>
-            <p className="mt-4 font-semibold">We do not use AI to profile or make automated decisions about you.</p>
           </section>
 
           <section className="border-t border-line pt-8 pb-10">
@@ -95,29 +96,23 @@ export default function PrivacyPolicy() {
 
           <section className="border-t border-line pt-8 pb-10">
             <h2 className="mb-4 font-display text-[clamp(26px,2.6vw,32px)] font-semibold leading-[1.2] tracking-[-0.02em]">7. How We Protect Your Data</h2>
-            <p className="mb-4 text-slate">We protect your data using:</p>
-            <ul className="list-disc space-y-2 pl-6 text-slate">
-              <li>SSL encryption</li>
-              <li>Secure password management</li>
-              <li>Two-factor authentication on critical systems</li>
-              <li>Regular access audits and role-based controls</li>
-            </ul>
+            <p className="mb-4 text-slate">The site runs over encrypted connections (HTTPS), and we use established providers to host and handle your data.</p>
           </section>
 
           <section className="border-t border-line pt-8 pb-10">
             <h2 className="mb-4 font-display text-[clamp(26px,2.6vw,32px)] font-semibold leading-[1.2] tracking-[-0.02em]">8. Third-Party Services & International Transfers</h2>
             <p className="mb-4 text-slate">
-              We use tools including Stripe, Mailchimp, Google Analytics, and Calendly. Each has its own privacy policy and maintains GDPR compliance.
+              We use tools including Vercel (hosting), Cloudflare (network, security and visit counts), Resend (contact form email), Mailchimp (email lists), Zoom (call bookings), and Membership.io and Stripe (Academy registration and payments).
             </p>
             <p className="text-slate">
-              Some data may be processed outside the UK or EEA, but only where adequate protection is in place or where appropriate safeguards (such as Standard Contractual Clauses) apply.
+              Some of these providers process data outside the UK. Where they do, we rely on UK adequacy regulations or the safeguards UK law requires, such as the ICO's International Data Transfer Agreement or the UK Addendum to the EU Standard Contractual Clauses.
             </p>
           </section>
 
           <section className="border-t border-line pt-8 pb-10">
             <h2 className="mb-4 font-display text-[clamp(26px,2.6vw,32px)] font-semibold leading-[1.2] tracking-[-0.02em]">9. Cookies</h2>
             <p className="text-slate">
-              We use cookies to analyse traffic, improve usability, and tailor content. You can manage cookie preferences through your browser settings. For full details, see our Cookie Policy.
+              We don't use cookies on this website. Our network provider, Cloudflare, runs a short script on our pages to count visits and measure how quickly pages load. Cloudflare says it doesn't collect or use visitors' personal data, and we only see totals. If you arrive at our Academy page through a referral link, your browser keeps the referral code until you close the tab, so the person who referred you is credited. Our Academy registration pages run on Membership.io and may use their own cookies.
             </p>
           </section>
 
@@ -126,7 +121,7 @@ export default function PrivacyPolicy() {
             <p className="text-slate">
               We may update this policy from time to time. If we do, we'll let you know by email or via a notice on our site.
             </p>
-            <p className="mt-4 font-semibold">Last reviewed: 3 May 2025</p>
+            <p className="mt-4 font-semibold">Last updated: {LAST_UPDATED}</p>
           </section>
 
           <section className="mt-6 rounded border border-line-strong bg-cloud p-6">

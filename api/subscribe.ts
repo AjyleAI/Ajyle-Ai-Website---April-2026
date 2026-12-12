@@ -61,8 +61,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ success: true });
     }
 
-    console.error('Mailchimp error:', JSON.stringify(data));
-    return res.status(500).json({ error: data?.detail ?? 'Subscription failed' });
+    // Status and error title only: Mailchimp's error detail can contain the email address.
+    console.error('Mailchimp error:', response.status, data?.title ?? 'unknown');
+    return res.status(500).json({ error: 'Subscription failed' });
 
   } catch (err: any) {
     console.error('Subscribe exception:', err?.message ?? err);

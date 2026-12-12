@@ -8,7 +8,7 @@ const steps = [
 ];
 
 const field =
-  "mt-2 block w-full rounded border border-line-strong bg-white px-4 py-3 text-base text-navy outline-none transition-colors focus:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+  "mt-2 block w-full rounded border border-slate bg-white px-4 py-3 text-base text-navy outline-none transition-colors focus:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
 
 export default function LetsTalkPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });

@@ -19,11 +19,16 @@
       "source": "/home",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/reclaim-your-time-workshop",
+      "destination": "/hidden-cost",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|academy|5-ai-problems|hidden-cost|pace|about|lets-talk|training|reclaimyourtime|reclaim-your-time-workshop|privacy-policy).*)",
+      "source": "/((?!api/|academy|5-ai-problems|hidden-cost|pace|about|lets-talk|training|reclaimyourtime|privacy-policy).*)",
       "destination": "/index.html"
     }
   ]
