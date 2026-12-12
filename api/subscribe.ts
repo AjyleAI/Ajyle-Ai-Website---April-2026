@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { createHash } from 'node:crypto';
 
 const MC_API_KEY  = process.env.MAILCHIMP_API_KEY!;
 const MC_LIST_ID  = "588e741926";
@@ -43,11 +44,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const data = await response.json() as any;
 
-    // 200 = new subscriber, 400 with "Member Exists" = already subscribed — both are fine
+    // 200 = new subscriber, 400 with "Member Exists" = already subscribed, both are fine
     if (response.ok || data?.title === 'Member Exists') {
       // If already a member, update their tags via PATCH
       if (data?.title === 'Member Exists') {
-        const md5 = require('crypto').createHash('md5').update(email.toLowerCase()).digest('hex');
+        // Mailchimp's subscriber hash: MD5 of the lowercased email address.
+        const md5 = createHash('md5').update(email.toLowerCase()).digest('hex');
         const tagUrl = `https://${MC_DC}.api.mailchimp.com/3.0/lists/${MC_LIST_ID}/members/${md5}/tags`;
         await fetch(tagUrl, {
           method: 'POST',

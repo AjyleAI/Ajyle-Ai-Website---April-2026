@@ -22,7 +22,10 @@ const HOUR_OPTIONS = [
 
 // Mailchimp subscription handled server-side via /api/subscribe
 
-// taskTransitions kept — not rendered (progress bar handles momentum)
+// Free call booking. /book redirects to Zoom Scheduler and keeps the query string.
+const BOOK_URL = "/book?source=reclaimyourtime";
+
+// taskTransitions kept, not rendered (progress bar handles momentum)
 const taskTransitions = [
   "Right. Next one.",
   "Two down. Keep going.",
@@ -34,16 +37,21 @@ void taskTransitions;
 
 // ─── TOKENS ──────────────────────────────────────────────────────────────────
 
-// Text hierarchy — black-based for clean white background
+// Text hierarchy, black-based for clean white background.
+// T4, T5 and RED_TEXT match /hidden-cost and pass WCAG AA (4.5:1) on white
+// and on every tinted panel on this page.
 const T1   = "#111111";  // headlines, strong labels
 const T2   = "#333333";  // body copy
 const T3   = "#555555";  // secondary / descriptions
-const T4   = "#777777";  // muted (step counter, meta)
-const T5   = "#999999";  // faint (footer, disclaimers, "per week")
+const T4   = "#5A5A5A";  // muted (step counter, meta)
+const T5   = "#626262";  // faint (footer, disclaimers, "per week")
 
-const TEAL = "#006399";  // Ajyle teal deep — AA-safe on white
-const RED  = "#E84855";  // annual cost
-const GRAD = "linear-gradient(90deg, #006399 0%, #00A6FB 100%)";
+const TEAL     = "#006399";  // Ajyle teal deep, AA-safe on white
+const RED      = "#E84855";  // annual cost figure (large text only)
+const RED_TEXT = "#B3202E";  // small red labels (AA-safe)
+// Ends on #0084C4 (as on /hidden-cost) so white button text stays readable
+// across the whole gradient.
+const GRAD = "linear-gradient(90deg, #006399 0%, #0084C4 100%)";
 
 const CARD_BDR  = "rgba(0,0,0,0.09)";
 const CARD_SHAD = "0 1px 4px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04)";
@@ -61,7 +69,7 @@ const PAGE_CSS = `
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=number] { -moz-appearance: textfield; }
-  .ryt-root input::placeholder { color: #AAAAAA; }
+  .ryt-root input::placeholder { color: #626262; }
 
   .ryt-input:focus {
     border-color: #006399 !important;
@@ -117,13 +125,13 @@ function Btn({
     <button className="ryt-btn" onClick={onClick} disabled={disabled} style={{
       background: GRAD, color: "#fff", border: "none",
       padding: wide ? "16px 48px" : "15px 32px",
-      borderRadius: 10, fontSize: 16, fontWeight: 700,
+      borderRadius: 10, fontSize: 19, fontWeight: 700,
       fontFamily: "'Manrope', sans-serif",
       boxShadow: "0 4px 20px rgba(0,99,153,0.22)",
       cursor: disabled ? "default" : "pointer",
       width: wide ? "auto" : "100%",
       maxWidth: wide ? "none" : 360,
-      letterSpacing: "0.2px", lineHeight: 1,
+      letterSpacing: "0.2px", lineHeight: 1.2,
       display: "block", textAlign: "center",
       opacity: disabled ? 0.32 : 1, ...s,
     }}>{children}</button>
@@ -133,7 +141,7 @@ function Btn({
 function StepLabel({ num, total }: { num: number; total: number }) {
   const pct = Math.round(((num - 1) / (total - 1)) * 100);
   return (
-    <div style={{ fontSize: 10, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.16em", color: T4, marginBottom: 22, display: "flex", alignItems: "center", gap: 10 }}>
+    <div style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.14em", color: T4, marginBottom: 22, display: "flex", alignItems: "center", gap: 10 }}>
       <span>{num} / {total}</span>
       <div style={{ flex: 1, height: 2, background: "rgba(0,0,0,0.08)", borderRadius: 1 }}>
         <div style={{ height: "100%", width: `${pct}%`, background: GRAD, borderRadius: 1, transition: "width 0.3s ease" }} />
@@ -143,16 +151,17 @@ function StepLabel({ num, total }: { num: number; total: number }) {
 }
 
 function ResultCard({
-  label, value, suffix, tier,
+  label, value, suffix, tier, neutral = false,
 }: {
-  label: string; value: string; suffix?: string; tier: 1 | 2 | 3;
+  label: string; value: string; suffix?: string; tier: 1 | 2 | 3; neutral?: boolean;
 }) {
   const cfg = {
-    1: { bg: "#fff",                 bdr: CARD_BDR,               lbl: T4,                        val: TEAL, sz: "clamp(24px,5vw,32px)",    pad: "20px 22px", glow: CARD_SHAD                          },
-    2: { bg: "#fff",                 bdr: CARD_BDR,               lbl: T4,                        val: TEAL, sz: "clamp(26px,5.5vw,36px)",  pad: "22px 22px", glow: CARD_SHAD                          },
-    3: { bg: "rgba(232,72,85,0.05)", bdr: "rgba(232,72,85,0.20)", lbl: "rgba(232,72,85,0.60)",    val: RED,  sz: "clamp(44px,10.5vw,64px)", pad: "30px 24px", glow: "0 12px 48px rgba(232,72,85,0.14)" },
+    1: { bg: "#fff",                 bdr: CARD_BDR,               lbl: T4,       val: TEAL, sz: "clamp(22px,6.2vw,32px)",  pad: "20px 14px", glow: CARD_SHAD                          },
+    2: { bg: "#fff",                 bdr: CARD_BDR,               lbl: T4,       val: TEAL, sz: "clamp(22px,6.2vw,36px)",  pad: "22px 14px", glow: CARD_SHAD                          },
+    3: { bg: "rgba(232,72,85,0.05)", bdr: "rgba(232,72,85,0.20)", lbl: RED_TEXT, val: RED,  sz: "clamp(44px,10.5vw,64px)", pad: "30px 24px", glow: "0 12px 48px rgba(232,72,85,0.14)" },
   } as const;
-  const c = cfg[tier];
+  // A £0 result is not an alarm, so the big card drops the red for the neutral card style (as on /hidden-cost).
+  const c = neutral && tier === 3 ? { ...cfg[1], val: T1, sz: cfg[3].sz, pad: cfg[3].pad } : cfg[tier];
 
   return (
     <motion.div
@@ -161,7 +170,7 @@ function ResultCard({
       transition={{ duration: 0.36, delay: tier * 0.13, ease: [0.25, 0, 0, 1] }}
       style={{ background: c.bg, border: `1px solid ${c.bdr}`, borderRadius: 14, padding: c.pad, boxShadow: c.glow, height: "100%" }}
     >
-      <div style={{ fontSize: 10, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.18em", color: c.lbl, marginBottom: tier === 3 ? 14 : 8 }}>
+      <div style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.12em", color: c.lbl, marginBottom: tier === 3 ? 14 : 8, lineHeight: 1.4, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
         {label}
       </div>
       <div style={{ fontSize: c.sz, fontWeight: 700, fontFamily: "'Space Mono', monospace", color: c.val, letterSpacing: tier === 3 ? "-0.025em" : "0", lineHeight: 1 }}>
@@ -180,7 +189,7 @@ function BenefitLine({ text }: { text: string }) {
           <path d="M2 6l3 3 5-5" stroke="#006399" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       </div>
-      <p style={{ fontSize: 14, fontFamily: "'Inter', sans-serif", color: T2, margin: 0, lineHeight: 1.65 }}>{text}</p>
+      <p style={{ fontSize: 14, fontFamily: "'Inter', sans-serif", color: T2, margin: 0, lineHeight: 1.65, textWrap: "pretty" as React.CSSProperties["textWrap"] }}>{text}</p>
     </div>
   );
 }
@@ -199,6 +208,7 @@ export default function ReclaimYourTime() {
   const [firstName, setFirstName]           = useState("");
   const [submitted, setSubmitted]           = useState(false);
   const [submitting, setSubmitting]         = useState(false);
+  const [submitError, setSubmitError]       = useState(false);
   const [fade, setFade]                     = useState(true);
 
   // ── Calculations ───────────────────────────────────────────────────────────
@@ -206,6 +216,7 @@ export default function ReclaimYourTime() {
   const totalWeekly:  number = (Object.values(taskHours) as number[]).reduce((s, v) => s + v, 0);
   const annualCost:   number = totalWeekly * 52 * hourlyRate;
   const totalMonthly: number = annualCost / 12 / hourlyRate;  // hours/month for display
+  const isZero: boolean = annualCost === 0;  // £0 result: neutral styling and its own wording (as on /hidden-cost)
 
   const transition = (next: number) => {
     setFade(false);
@@ -221,7 +232,10 @@ export default function ReclaimYourTime() {
   const handleSubmit = async () => {
     if (!email || submitting) return;
     setSubmitting(true);
+    setSubmitError(false);
 
+    // Only show "You're in" when /api/subscribe confirms the sign-up.
+    // On any failure, keep the form and show an error so they can try again.
     try {
       const res = await fetch("/api/subscribe", {
         method: "POST",
@@ -233,14 +247,17 @@ export default function ReclaimYourTime() {
         }),
       });
 
-      if (!res.ok) {
-        const err = await res.json() as { error?: string };
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        const err = await res.json().catch(() => ({})) as { error?: string };
         console.error("Subscribe error:", err?.error);
+        setSubmitError(true);
       }
     } catch (err) {
       console.error("Subscribe exception:", err);
+      setSubmitError(true);
     } finally {
-      setSubmitted(true);
       setSubmitting(false);
     }
   };
@@ -306,13 +323,13 @@ export default function ReclaimYourTime() {
               How much is manual work costing your business?
             </h1>
 
-            <p className="ryt-hook-3" style={{ fontSize: 17, lineHeight: 1.65, color: T3, margin: "0 0 48px", maxWidth: 320, marginLeft: "auto", marginRight: "auto" }}>
+            <p className="ryt-hook-3" style={{ fontSize: 17, lineHeight: 1.65, color: T3, margin: "0 0 48px", maxWidth: 320, marginLeft: "auto", marginRight: "auto", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
               Seven quick questions, then your number.
             </p>
 
             <div className="ryt-hook-4" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
               <Btn onClick={() => transition(1)} wide>Calculate my number</Btn>
-              <p style={{ fontSize: 12, color: T5, fontFamily: "'Inter', sans-serif" }}>No signup required to see your result</p>
+              <p style={{ fontSize: 12, color: T5, fontFamily: "'Inter', sans-serif" }}>No sign-up needed to see your result.</p>
             </div>
           </div>
         )}
@@ -396,7 +413,7 @@ export default function ReclaimYourTime() {
                     }}
                   >
                     <span style={{ whiteSpace: "nowrap" }}>{opt.label}</span>
-                    <span style={{ fontSize: 10, fontFamily: "'Space Mono', monospace", letterSpacing: "0.08em", color: T5, whiteSpace: "nowrap" }}>per week</span>
+                    <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", letterSpacing: "0.06em", color: T5, whiteSpace: "nowrap" }}>per week</span>
                   </button>
                 );
               })}
@@ -410,64 +427,100 @@ export default function ReclaimYourTime() {
         {/* ── RESULTS ───────────────────────────────────────────────────── */}
         {screen === 8 && (
           <div style={{ textAlign: "center" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", background: "rgba(232,72,85,0.07)", border: "1px solid rgba(232,72,85,0.18)", borderRadius: 999, padding: "6px 16px", marginBottom: 24 }}>
-              <span style={{ fontSize: 10, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.18em", color: RED }}>Your number</span>
+            <div style={{ display: "inline-flex", alignItems: "center", background: isZero ? "rgba(0,0,0,0.04)" : "rgba(232,72,85,0.07)", border: isZero ? `1px solid ${CARD_BDR}` : "1px solid rgba(232,72,85,0.18)", borderRadius: 999, padding: "6px 16px", marginBottom: 24 }}>
+              <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.14em", color: isZero ? T3 : RED_TEXT }}>Your number</span>
             </div>
 
-            <p style={{ fontSize: 15, color: T2, margin: "0 0 6px", lineHeight: 1.65 }}>You already knew some of this. Now you can see it.</p>
-            <p style={{ fontSize: 15, color: T3, margin: "0 0 32px", lineHeight: 1.65 }}>This is what your time on these six jobs costs your business every year.</p>
+            <h1 style={{ fontSize: 15, fontWeight: 400, fontFamily: "'Inter', sans-serif", color: T2, margin: "0 0 6px", lineHeight: 1.65, letterSpacing: 0, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+              {isZero ? "Here's your number." : "You already knew some of this. Now you can see it."}
+            </h1>
+            <p style={{ fontSize: 15, color: T3, margin: "0 0 32px", lineHeight: 1.65, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+              {isZero ? "Worked out from your hourly rate and the hours you picked." : "This is what your time on these six jobs costs your business every year."}
+            </p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 6 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 6 }}>
               <ResultCard label="Hours / week"  value={totalWeekly.toFixed(1)}  suffix="hrs" tier={1} />
               <ResultCard label="Hours / month" value={totalMonthly.toFixed(1)} suffix="hrs" tier={2} />
             </div>
             <p style={{ fontSize: 11, fontFamily: "'Space Mono', monospace", color: T5, textAlign: "right", margin: "0 0 10px", letterSpacing: "0.04em" }}>
               {totalWeekly.toFixed(1)} hrs/week × 52 ÷ 12
             </p>
-            <ResultCard label="Annual cost of these six jobs" value={`£${annualCost.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`} tier={3} />
+            <ResultCard label="Annual cost of these six jobs" value={`£${annualCost.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`} tier={3} neutral={isZero} />
 
-            <p style={{ fontSize: 14, color: T3, margin: "22px 0 40px", lineHeight: 1.65, fontStyle: "italic" }}>Here's where to start winning some of it back.</p>
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              <Btn onClick={() => transition(9)} wide>Show me how →</Btn>
-            </div>
+            {!isZero ? (
+              <>
+                <p style={{ fontSize: 14, color: T3, margin: "22px 0 40px", lineHeight: 1.65, fontStyle: "italic", textWrap: "balance" as React.CSSProperties["textWrap"] }}>Five short emails on where to start winning some of it back.</p>
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <Btn onClick={() => transition(9)} wide>Get the five emails{"\u00A0"}→</Btn>
+                </div>
+              </>
+            ) : (
+              // £0 result: no email series offered (Mark, 12 Dec 2026). Same call block and wording as the £0 state on /hidden-cost.
+              <section aria-labelledby="ryt-call-h" style={{ background: "#F4F6FA", border: "1px solid rgba(0,0,0,0.10)", borderRadius: 14, padding: "24px 20px 24px", margin: "28px 0 0", textAlign: "left" }}>
+                <p style={{ fontSize: 13, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.1em", color: TEAL, margin: "0 0 12px", fontWeight: 700, lineHeight: 1.4 }}>
+                  Free 30-minute call
+                </p>
+                <h2 id="ryt-call-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+                  Nothing showing up. That's useful to know too.
+                </h2>
+                <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
+                  So these six jobs aren't what's filling your week. If something else is, that's what the call is for.
+                </p>
+                <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
+                  I'm Ade, and I'll get to know your business and where your time goes. Then I'll tell you honestly where AI could help and where it wouldn't.
+                </p>
+                <p style={{ fontSize: 17, color: T2, margin: "0 0 22px", lineHeight: 1.6 }}>
+                  You'll leave clear on your next steps. What you do with them is up to you.
+                </p>
+                <a
+                  href={BOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ryt-btn"
+                  style={{ background: GRAD, color: "#fff", padding: "17px 24px", minHeight: 56, borderRadius: 10, fontSize: 19, fontWeight: 700, fontFamily: "'Manrope', sans-serif", boxShadow: "0 4px 20px rgba(0,99,153,0.22)", letterSpacing: "0.2px", lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", textDecoration: "none" }}
+                >
+                  Book my free call<span className="ryt-sr"> (opens in a new tab)</span>
+                </a>
+                <p style={{ fontSize: 15, color: T4, margin: "12px 0 0", textAlign: "center", lineHeight: 1.55, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+                  Opens in a new tab, so this page stays open.
+                </p>
+              </section>
+            )}
           </div>
         )}
 
-        {/* ── CAPTURE ───────────────────────────────────────────────────── */}
-        {screen === 9 && !submitted && (
+        {/* ── CAPTURE (not offered for a £0 result) ─────────────────────── */}
+        {screen === 9 && !submitted && !isZero && (
           <div>
-            <div style={{ display: "flex", alignItems: "center", marginBottom: 24, gap: 8 }}>
-              <button
-                onClick={() => transition(screen - 1)}
-                style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(0,0,0,0.10)", borderRadius: 8, color: "#555555", fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500, cursor: "pointer", padding: "8px 14px", flexShrink: 0, transition: "border-color 0.15s, color 0.15s" }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#111111"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,0,0,0.22)"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#555555"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,0,0,0.10)"; }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 12H5M12 5l-7 7 7 7"/>
-                </svg>
-                Back
-              </button>
-              <div style={{ flex: 1, textAlign: "center" }}>
-                <h2 style={{ fontSize: 22, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: "#111111", margin: 0, lineHeight: 1.2, letterSpacing: "-0.020em" }}>
-                  Reclaim Your Time
-                </h2>
-                <p style={{ fontSize: 13, color: "#006399", fontWeight: 500, fontFamily: "'Inter', sans-serif", margin: "3px 0 0" }}>
-                  A short email series on winning hours back with AI.
-                </p>
-              </div>
-              <div style={{ flexShrink: 0, width: 82 }}></div>
+            <button
+              onClick={() => transition(screen - 1)}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "1px solid rgba(0,0,0,0.10)", borderRadius: 8, color: "#555555", fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500, cursor: "pointer", padding: "8px 14px", marginBottom: 20, transition: "border-color 0.15s, color 0.15s" }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#111111"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,0,0,0.22)"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "#555555"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,0,0,0.10)"; }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="M19 12H5M12 5l-7 7 7 7"/>
+              </svg>
+              Back
+            </button>
+            <div style={{ textAlign: "center", marginBottom: 24 }}>
+              <h2 style={{ fontSize: 22, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: "#111111", margin: 0, lineHeight: 1.2, letterSpacing: "-0.020em" }}>
+                Reclaim Your Time
+              </h2>
+              <p style={{ fontSize: 13, color: "#006399", fontWeight: 500, fontFamily: "'Inter', sans-serif", margin: "3px 0 0", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+                A short email series on winning hours back with AI.
+              </p>
             </div>
 
             <div style={{ background: "#F4F6FA", border: "1px solid rgba(0,0,0,0.07)", borderRadius: 14, padding: "22px 22px 24px", marginBottom: 24 }}>
-              <p style={{ fontSize: 15, color: T1, margin: "0 0 14px", lineHeight: 1.65 }}>
-                You've seen your number. {totalMonthly.toFixed(1)} hours a month on work that doesn't need you.
+              <p style={{ fontSize: 15, color: T1, margin: "0 0 14px", lineHeight: 1.65, textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+                You've seen your number. {totalMonthly.toFixed(1)} hours a month on these six jobs. Some of it, AI could help with. Some of it still needs you.
               </p>
-              <p style={{ fontSize: 14, color: T2, margin: "0 0 14px", lineHeight: 1.65 }}>
-                Over the next few days I'll send you five short emails. One area at a time. Inbox, meetings, proposals, research, and the small setup habits that make AI outputs actually usable.
+              <p style={{ fontSize: 14, color: T2, margin: "0 0 14px", lineHeight: 1.65, textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+                I'm Ade. Over the next few days I'll send you five short emails, one area at a time: your inbox, meetings, proposals, research, and the small set-up habits that make AI outputs actually usable.
               </p>
-              <p style={{ fontSize: 14, color: T2, margin: "0 0 20px", lineHeight: 1.65 }}>
-                No 3,000-word essays. No sales pitch dressed as a tip. Just what to try, and how to know it worked.
+              <p style={{ fontSize: 14, color: T2, margin: "0 0 20px", lineHeight: 1.65, textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+                Each one gives you something to try, and how to know it worked.
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <BenefitLine text="Five short emails, one useful thing each" />
@@ -480,15 +533,22 @@ export default function ReclaimYourTime() {
                 Enter your details below. First email lands in your inbox within minutes.
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16, maxWidth: 360, marginLeft: "auto", marginRight: "auto" }}>
-                <input type="text" placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="ryt-input" style={inputStyle} />
-                <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className="ryt-input" style={inputStyle} />
+                <input type="text" placeholder="First name" aria-label="First name" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="ryt-input" style={inputStyle} />
+                <input type="email" placeholder="Email address" aria-label="Email address" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); if (submitError) setSubmitError(false); }} className="ryt-input" style={inputStyle} />
               </div>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
                 <Btn onClick={handleSubmit} disabled={!email || submitting}>
                   {submitting ? "Sending" : "Send me the series"}
                 </Btn>
               </div>
-              <p style={{ fontSize: 12, color: T5 }}>No spam. Unsubscribe in one click.</p>
+              <div role="alert" aria-live="assertive">
+                {submitError && (
+                  <p style={{ fontSize: 14, color: RED_TEXT, margin: "0 auto 12px", lineHeight: 1.55, maxWidth: 360 }}>
+                    That didn't go through. Check your email address and try again.
+                  </p>
+                )}
+              </div>
+              <p style={{ fontSize: 12, color: T5 }}>Unsubscribe any time.</p>
               <p style={{ fontSize: 12, color: T5, marginTop: 8 }}>
                 <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: T3, textDecoration: "underline" }}>Privacy policy<span className="ryt-sr"> (opens in a new tab)</span></a>
               </p>
@@ -507,14 +567,14 @@ export default function ReclaimYourTime() {
 
             <h2 style={{ fontSize: 34, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", letterSpacing: "-0.026em" }}>You're in.</h2>
 
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(0,99,153,0.06)", border: "1px solid rgba(0,99,153,0.14)", borderRadius: 999, padding: "8px 18px", marginBottom: 28 }}>
-              <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", color: TEAL, letterSpacing: "0.04em" }}>Email one</span>
-              <span style={{ color: T5, fontSize: 10 }}>·</span>
-              <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", color: T3, letterSpacing: "0.04em" }}>Landing in your inbox</span>
+            <div style={{ display: "inline-flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "2px 8px", background: "rgba(0,99,153,0.06)", border: "1px solid rgba(0,99,153,0.14)", borderRadius: 999, padding: "8px 18px", marginBottom: 28 }}>
+              <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", color: TEAL, letterSpacing: "0.04em", whiteSpace: "nowrap" }}>Email one</span>
+              <span aria-hidden="true" style={{ color: T5, fontSize: 12 }}>·</span>
+              <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", color: T3, letterSpacing: "0.04em", whiteSpace: "nowrap" }}>Landing in your inbox</span>
             </div>
 
             <div style={{ background: "rgba(232,72,85,0.05)", border: "1px solid rgba(232,72,85,0.20)", borderRadius: 14, padding: "28px 24px 24px", marginBottom: 24, boxShadow: "0 8px 36px rgba(232,72,85,0.10)" }}>
-              <div style={{ fontSize: 10, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.18em", color: "rgba(232,72,85,0.60)", marginBottom: 14 }}>
+              <div style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.12em", color: RED_TEXT, marginBottom: 14, lineHeight: 1.4, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
                 Annual cost of these six jobs
               </div>
               <div style={{ fontSize: "clamp(44px, 11vw, 60px)", fontWeight: 700, fontFamily: "'Space Mono', monospace", color: RED, letterSpacing: "-0.025em", lineHeight: 1, marginBottom: 12 }}>
@@ -535,9 +595,10 @@ export default function ReclaimYourTime() {
       </div>
 
       {/* Footer */}
-      <div style={{ position: "fixed", bottom: 14, left: 0, right: 0, textAlign: "center", fontSize: 11, color: T5, fontFamily: "'Space Mono', monospace", letterSpacing: "0.06em", zIndex: 1 }}>
+      {/* In the page flow (as on /hidden-cost), so it never sits on top of the form on short screens */}
+      <p style={{ marginTop: 36, marginBottom: 0, textAlign: "center", fontSize: 11, color: T5, fontFamily: "'Space Mono', monospace", letterSpacing: "0.06em" }}>
         ajyle.ai/reclaimyourtime
-      </div>
+      </p>
     </div>
   );
 }

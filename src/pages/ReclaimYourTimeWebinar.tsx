@@ -433,7 +433,7 @@ export default function ReclaimYourTimeWebinar() {
               </p>
               {!isZero ? (
                 <>
-                  <h2 id="ryt-call-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                  <h2 id="ryt-call-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
                     So where would you start?
                   </h2>
                   <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
@@ -445,7 +445,7 @@ export default function ReclaimYourTimeWebinar() {
                 </>
               ) : (
                 <>
-                  <h2 id="ryt-call-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+                  <h2 id="ryt-call-h" style={{ fontSize: 26, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", lineHeight: 1.2, letterSpacing: "-0.02em", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
                     Nothing showing up. That's useful to know too.
                   </h2>
                   <p style={{ fontSize: 17, color: T2, margin: "0 0 12px", lineHeight: 1.6 }}>
