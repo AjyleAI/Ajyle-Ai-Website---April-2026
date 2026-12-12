@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 
 // ─── DATA (DO NOT MODIFY) ────────────────────────────────────────────────────
@@ -21,6 +21,16 @@ const HOUR_OPTIONS = [
 ];
 
 // Mailchimp subscription handled server-side via /api/subscribe
+
+// Keep in step with EMAIL_PATTERN in api/subscribe.ts, so an address that
+// passes here also passes on the server.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Copy from Cee (12 Dec 2026)
+const ESTIMATE_MSG     = "Your number is an estimate, built from the ranges you picked.";
+const PENDING_MSG      = "Nearly there. Check your inbox for an email asking you to confirm. The series starts once you do. If it's not there, look in Promotions or spam.";
+const SERVER_ERROR_MSG = "Sorry, something went wrong on our side. Your details are fine, so please try again a little later.";
+const EMAIL_ERROR_MSG  = "That didn't go through. Check your email address and try again.";
 
 // Free call booking. /book redirects to Zoom Scheduler and keeps the query string.
 const BOOK_URL = "/book?source=reclaimyourtime";
@@ -97,6 +107,10 @@ const PAGE_CSS = `
     0%   { opacity: 0; transform: scale(0.4); }
     70%  { transform: scale(1.12); }
     100% { opacity: 1; transform: scale(1); }
+  }
+  .ryt-root h1:focus { outline: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .ryt-root *, .ryt-root *::before, .ryt-root *::after { animation: none !important; transition: none !important; }
   }
   .ryt-check-anim { animation: ryt-check-bounce 0.46s 0.18s both cubic-bezier(0.34, 1.56, 0.64, 1); }
 
@@ -208,7 +222,9 @@ export default function ReclaimYourTime() {
   const [firstName, setFirstName]           = useState("");
   const [submitted, setSubmitted]           = useState(false);
   const [submitting, setSubmitting]         = useState(false);
-  const [submitError, setSubmitError]       = useState(false);
+  // "email": address failed validation (here or on the server). "server": only ever after the address passed validation.
+  const [submitProblem, setSubmitProblem]   = useState<null | "email" | "server">(null);
+  const [pending, setPending]               = useState(false);  // Mailchimp has sent its confirmation email
   const [fade, setFade]                     = useState(true);
 
   // ── Calculations ───────────────────────────────────────────────────────────
@@ -218,12 +234,30 @@ export default function ReclaimYourTime() {
   const totalMonthly: number = annualCost / 12 / hourlyRate;  // hours/month for display
   const isZero: boolean = annualCost === 0;  // £0 result: neutral styling and its own wording (as on /hidden-cost)
 
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const reducedMotion = () => {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+    catch { return false; }
+  };
+
   const transition = (next: number) => {
+    if (reducedMotion()) { setScreen(next); return; }
     setFade(false);
     setTimeout(() => { setScreen(next); setFade(true); }, 200);
   };
 
-  const progress    = screen === 0 ? 0 : Math.round((screen / 9) * 100);
+  // Move focus to the new screen's h1 (as on /hidden-cost), so screen reader
+  // and keyboard users land at the top of each step, including after sign-up.
+  useEffect(() => {
+    if (screen === 0) return;
+    window.scrollTo(0, 0);
+    const h = contentRef.current?.querySelector("h1");
+    if (h instanceof HTMLElement) h.focus({ preventScroll: true });
+  }, [screen, submitted]);
+
+  // Progress bar shows on the seven questions only (screens 1 to 7), as on /hidden-cost.
+  const progress    = screen === 0 ? 0 : Math.round((screen / 8) * 100);
   const taskIdx     = screen - 2;
   const currentTask = TASKS[taskIdx];
   const canProceed  = currentTask ? taskHours[currentTask.id] !== undefined : true;
@@ -231,32 +265,40 @@ export default function ReclaimYourTime() {
   // ── Mailchimp submission via API (tags supported) ─────────────────────────
   const handleSubmit = async () => {
     if (!email || submitting) return;
-    setSubmitting(true);
-    setSubmitError(false);
+    setSubmitProblem(null);
 
+    // Check the address first. SERVER_ERROR_MSG says "Your details are fine",
+    // so it may only show once the address has passed this check.
+    const cleanEmail = email.trim();
+    if (!EMAIL_PATTERN.test(cleanEmail)) { setSubmitProblem("email"); return; }
+
+    setSubmitting(true);
     // Only show "You're in" when /api/subscribe confirms the sign-up.
-    // On any failure, keep the form and show an error so they can try again.
+    // On any failure, keep the form and say what to do next.
     try {
       const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email,
+          email: cleanEmail,
           firstName,
           tags: ["audit-lead-magnet"],
         }),
       });
+      const data = await res.json().catch(() => ({})) as { status?: string; error?: string };
 
-      if (res.ok) {
+      if (res.ok && data.status === "pending") {
+        setPending(true);
+      } else if (res.ok) {
         setSubmitted(true);
       } else {
-        const err = await res.json().catch(() => ({})) as { error?: string };
-        console.error("Subscribe error:", err?.error);
-        setSubmitError(true);
+        console.error("Subscribe error:", res.status, data?.error);
+        setSubmitProblem(res.status === 400 ? "email" : "server");
       }
     } catch (err) {
+      // The address passed the same check the server uses, so this is on our side.
       console.error("Subscribe exception:", err);
-      setSubmitError(true);
+      setSubmitProblem("server");
     } finally {
       setSubmitting(false);
     }
@@ -277,8 +319,8 @@ export default function ReclaimYourTime() {
       <style dangerouslySetInnerHTML={{ __html: PAGE_CSS }} />
 
       {/* Progress bar */}
-      {screen > 0 && screen < 9 && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: 3, background: "rgba(0,0,0,0.07)", zIndex: 200 }}>
+      {screen > 0 && screen < 8 && (
+        <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 0, height: 3, background: "rgba(0,0,0,0.07)", zIndex: 200 }}>
           <div style={{ height: "100%", width: `${progress}%`, background: GRAD, transition: "width 0.4s ease" }} />
         </div>
       )}
@@ -286,7 +328,7 @@ export default function ReclaimYourTime() {
 
 
       {/* Content */}
-      <div style={{ maxWidth: 468, width: "100%", position: "relative", zIndex: 1, opacity: fade ? 1 : 0, transform: fade ? "translateY(0)" : "translateY(10px)", transition: "opacity 0.2s ease, transform 0.2s ease" }}>
+      <div ref={contentRef} style={{ maxWidth: 468, width: "100%", position: "relative", zIndex: 1, opacity: fade ? 1 : 0, transform: fade ? "translateY(0)" : "translateY(10px)", transition: "opacity 0.2s ease, transform 0.2s ease" }}>
 
         {screen > 0 && screen < 9 && (
           <button
@@ -319,7 +361,7 @@ export default function ReclaimYourTime() {
               <span style={{ fontSize: 11, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.22em", color: TEAL }}>Ajyle AI</span>
             </div>
 
-            <h1 className="ryt-hook-2" style={{ fontSize: "clamp(28px, 7vw, 44px)", fontFamily: "'Manrope', sans-serif", fontWeight: 800, lineHeight: 1.12, letterSpacing: "-0.025em", color: T1, margin: "0 0 20px", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+            <h1 tabIndex={-1} className="ryt-hook-2" style={{ fontSize: "clamp(28px, 7vw, 44px)", fontFamily: "'Manrope', sans-serif", fontWeight: 800, lineHeight: 1.12, letterSpacing: "-0.025em", color: T1, margin: "0 0 20px", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
               How much is manual work costing your business?
             </h1>
 
@@ -338,9 +380,9 @@ export default function ReclaimYourTime() {
         {screen === 1 && (
           <div>
             <StepLabel num={1} total={7} />
-            <h2 style={{ fontSize: 24, fontFamily: "'Manrope', sans-serif", fontWeight: 700, color: T1, margin: "0 0 8px", letterSpacing: "-0.016em" }}>
+            <h1 tabIndex={-1} style={{ fontSize: 24, fontFamily: "'Manrope', sans-serif", fontWeight: 700, color: T1, margin: "0 0 8px", letterSpacing: "-0.016em" }}>
               What's your time worth?
-            </h2>
+            </h1>
             <p style={{ fontSize: 14, color: T3, margin: "0 0 28px", lineHeight: 1.6 }}>
               Pick your hourly rate below, or type your own.
             </p>
@@ -381,9 +423,9 @@ export default function ReclaimYourTime() {
         {screen >= 2 && screen <= 7 && currentTask && (
           <div>
             <StepLabel num={screen} total={7} />
-            <h2 style={{ fontSize: 23, fontFamily: "'Manrope', sans-serif", fontWeight: 700, color: T1, margin: "0 0 6px", letterSpacing: "-0.012em" }}>
+            <h1 tabIndex={-1} style={{ fontSize: 23, fontFamily: "'Manrope', sans-serif", fontWeight: 700, color: T1, margin: "0 0 6px", letterSpacing: "-0.012em" }}>
               {currentTask.label}
-            </h2>
+            </h1>
             <p style={{ fontSize: 14, color: T3, margin: "0 0 28px", lineHeight: 1.6 }}>
               {currentTask.description}
             </p>
@@ -431,7 +473,7 @@ export default function ReclaimYourTime() {
               <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", textTransform: "uppercase", letterSpacing: "0.14em", color: isZero ? T3 : RED_TEXT }}>Your number</span>
             </div>
 
-            <h1 style={{ fontSize: 15, fontWeight: 400, fontFamily: "'Inter', sans-serif", color: T2, margin: "0 0 6px", lineHeight: 1.65, letterSpacing: 0, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+            <h1 tabIndex={-1} style={{ fontSize: 15, fontWeight: 400, fontFamily: "'Inter', sans-serif", color: T2, margin: "0 0 6px", lineHeight: 1.65, letterSpacing: 0, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
               {isZero ? "Here's your number." : "You already knew some of this. Now you can see it."}
             </h1>
             <p style={{ fontSize: 15, color: T3, margin: "0 0 32px", lineHeight: 1.65, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
@@ -453,6 +495,9 @@ export default function ReclaimYourTime() {
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <Btn onClick={() => transition(9)} wide>Get the five emails{"\u00A0"}→</Btn>
                 </div>
+                <p style={{ fontSize: 14, color: T4, margin: "20px 0 0", lineHeight: 1.6, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+                  {ESTIMATE_MSG}
+                </p>
               </>
             ) : (
               // £0 result: no email series offered (Mark, 12 Dec 2026). Same call block and wording as the £0 state on /hidden-cost.
@@ -504,9 +549,9 @@ export default function ReclaimYourTime() {
               Back
             </button>
             <div style={{ textAlign: "center", marginBottom: 24 }}>
-              <h2 style={{ fontSize: 22, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: "#111111", margin: 0, lineHeight: 1.2, letterSpacing: "-0.020em" }}>
+              <h1 tabIndex={-1} style={{ fontSize: 22, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: "#111111", margin: 0, lineHeight: 1.2, letterSpacing: "-0.020em" }}>
                 Reclaim Your Time
-              </h2>
+              </h1>
               <p style={{ fontSize: 13, color: "#006399", fontWeight: 500, fontFamily: "'Inter', sans-serif", margin: "3px 0 0", textWrap: "balance" as React.CSSProperties["textWrap"] }}>
                 A short email series on winning hours back with AI.
               </p>
@@ -529,22 +574,34 @@ export default function ReclaimYourTime() {
             </div>
 
             <div style={{ textAlign: "center" }}>
-              <p style={{ fontSize: 14, color: T3, margin: "0 0 18px", lineHeight: 1.6 }}>
-                Enter your details below. First email lands in your inbox within minutes.
-              </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16, maxWidth: 360, marginLeft: "auto", marginRight: "auto" }}>
-                <input type="text" placeholder="First name" aria-label="First name" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="ryt-input" style={inputStyle} />
-                <input type="email" placeholder="Email address" aria-label="Email address" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); if (submitError) setSubmitError(false); }} className="ryt-input" style={inputStyle} />
+              {/* Mailchimp needs them to confirm (they'd unsubscribed or bounced before): the form makes way for PENDING_MSG */}
+              <div role="status">
+                {pending && (
+                  <p style={{ fontSize: 15, color: T1, background: "rgba(0,99,153,0.06)", border: "1px solid rgba(0,99,153,0.20)", borderRadius: 12, padding: "18px 20px", margin: "0 auto 16px", lineHeight: 1.6, maxWidth: 360, textAlign: "left", textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+                    {PENDING_MSG}
+                  </p>
+                )}
               </div>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-                <Btn onClick={handleSubmit} disabled={!email || submitting}>
-                  {submitting ? "Sending" : "Send me the series"}
-                </Btn>
-              </div>
+              {!pending && (
+                <>
+                  <p style={{ fontSize: 14, color: T3, margin: "0 0 18px", lineHeight: 1.6 }}>
+                    Enter your details below. First email lands in your inbox within minutes.
+                  </p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16, maxWidth: 360, marginLeft: "auto", marginRight: "auto" }}>
+                    <input type="text" placeholder="First name" aria-label="First name" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="ryt-input" style={inputStyle} />
+                    <input type="email" placeholder="Email address" aria-label="Email address" autoComplete="email" aria-invalid={submitProblem === "email"} value={email} onChange={(e) => { setEmail(e.target.value); if (submitProblem) setSubmitProblem(null); }} className="ryt-input" style={inputStyle} />
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+                    <Btn onClick={handleSubmit} disabled={!email || submitting}>
+                      {submitting ? "Sending" : "Send me the series"}
+                    </Btn>
+                  </div>
+                </>
+              )}
               <div role="alert" aria-live="assertive">
-                {submitError && (
-                  <p style={{ fontSize: 14, color: RED_TEXT, margin: "0 auto 12px", lineHeight: 1.55, maxWidth: 360 }}>
-                    That didn't go through. Check your email address and try again.
+                {submitProblem && (
+                  <p style={{ fontSize: 14, color: RED_TEXT, margin: "0 auto 12px", lineHeight: 1.55, maxWidth: 360, textWrap: "pretty" as React.CSSProperties["textWrap"] }}>
+                    {submitProblem === "email" ? EMAIL_ERROR_MSG : SERVER_ERROR_MSG}
                   </p>
                 )}
               </div>
@@ -565,7 +622,7 @@ export default function ReclaimYourTime() {
               </svg>
             </div>
 
-            <h2 style={{ fontSize: 34, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", letterSpacing: "-0.026em" }}>You're in.</h2>
+            <h1 tabIndex={-1} style={{ fontSize: 34, fontFamily: "'Manrope', sans-serif", fontWeight: 800, color: T1, margin: "0 0 14px", letterSpacing: "-0.026em" }}>You're in.</h1>
 
             <div style={{ display: "inline-flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "2px 8px", background: "rgba(0,99,153,0.06)", border: "1px solid rgba(0,99,153,0.14)", borderRadius: 999, padding: "8px 18px", marginBottom: 28 }}>
               <span style={{ fontSize: 12, fontFamily: "'Space Mono', monospace", color: TEAL, letterSpacing: "0.04em", whiteSpace: "nowrap" }}>Email one</span>
