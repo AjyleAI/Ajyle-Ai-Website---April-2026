@@ -1,0 +1,11 @@
+{
+  "_source": "Norton: Your AI Team: Done for You packages, Add-ons and Monthly Support (approved by Ade, 7 and 10 Dec 2026). Plain prices: ALC Limited is not VAT registered (Ade, 12 Dec 2026). Change a figure here only.",
+  "vatMode": "plain",
+  "pa": { "build": 1950, "support": 250, "level": "Essential" },
+  "core": { "build": 4450, "support": 450, "level": "Standard" },
+  "full": { "build": 6950, "support": 750, "level": "Premium", "agents": 8 },
+  "parts": { "paBase": 1950, "brain": 1500, "specialist": 750, "fullSpecialistCount": 7 },
+  "addon": { "agent": 750, "brain": 1500, "language": 250, "connection": 150, "phone": 1250, "learning": 1000 },
+  "academyMonthly": 49,
+  "expected": { "coreUsual": 4950, "coreSave": 500, "fullUsual": 8700, "fullSave": 1750 }
+}

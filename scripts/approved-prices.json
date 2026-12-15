@@ -1,0 +1,45 @@
+{
+  "_note": "Pound figures allowed on the site that don't come from src/site/pricing.json. Each has its source. Add a figure here only with Ade's yes.",
+  "approved": [
+    {
+      "value": 1200,
+      "where": "/training half day",
+      "source": "Norton: Training Rate Card 2026"
+    },
+    {
+      "value": 2000,
+      "where": "/training full day",
+      "source": "Norton: Training Rate Card 2026"
+    },
+    {
+      "value": 120,
+      "where": "/training 'About £120 a head for a team of 10'",
+      "source": "Norton: Training Rate Card 2026 (notes column)"
+    },
+    {
+      "value": 49,
+      "where": "/academy monthly",
+      "source": "Membership.io register page https://solopreneur-ai.membership.io/register (Ade, 15 Dec 2026: always the source for Academy prices). Ade confirmed £49 a month and £471 a year from this page, 15 Dec 2026"
+    },
+    {
+      "value": 471,
+      "where": "/academy annual",
+      "source": "Membership.io register page https://solopreneur-ai.membership.io/register (Ade, 15 Dec 2026: always the source for Academy prices). Ade confirmed £49 a month and £471 a year from this page, 15 Dec 2026"
+    },
+    {
+      "value": 117,
+      "where": "/academy 'SAVE £117'",
+      "source": "Derived from the Membership.io register page prices: 12 x monthly minus annual"
+    },
+    {
+      "value": 39,
+      "where": "/academy 'Works out at £39/month'",
+      "source": "Derived from the Membership.io register page annual price / 12"
+    },
+    {
+      "value": 0,
+      "where": "calculator starting values",
+      "source": "Not a price"
+    }
+  ]
+}

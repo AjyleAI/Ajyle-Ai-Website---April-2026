@@ -14,6 +14,13 @@
   --color-slate: #4A5878;
   --color-line: #DDE4EF;
   --color-line-strong: #CFD8E6;
+  /* From the design system tokens.json (12 Dec 2026). No other colours. */
+  --color-navy-mid: #2E4175;
+  --color-navy-light: #EEF2FA;
+  --color-grey-dark: #3D4D6A;
+  --color-on-navy-muted: #DCE3F0;
+  --color-eyebrow-on-navy: #C9D3E6;
+  --color-trustpilot: #00B67A;
   --animate-rise: rise .9s cubic-bezier(.2,.7,.2,1) both;
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 }
@@ -28,6 +35,13 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-rise {
     animation: none;
+  }
+}
+
+/* Smooth in-page jumps only when the visitor hasn't asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 

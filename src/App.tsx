@@ -4,26 +4,34 @@
  */
 
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { SiteNav, SiteFooter } from "./site/layout";
 import HomePage from "./site/HomePage";
 import PacePage from "./site/PacePage";
 import AboutPage from "./site/AboutPage";
 import LetsTalkPage from "./site/LetsTalkPage";
 import TrainingPage from "./site/TrainingPage";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import ReclaimYourTime from "./pages/ReclaimYourTime";
-import ReclaimYourTimeWebinar from "./pages/ReclaimYourTimeWebinar";
+import YourAiTeamPage from "./site/YourAiTeamPage";
+import TermsPage from "./site/TermsPage";
+import NotFoundPage from "./site/NotFoundPage";
+// Pages that use the motion library load on demand, so the main pages don't carry it.
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const ReclaimYourTime = lazy(() => import("./pages/ReclaimYourTime"));
+const ReclaimYourTimeWebinar = lazy(() => import("./pages/ReclaimYourTimeWebinar"));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
     if (hash) {
-      const element = document.getElementById(hash.slice(1));
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+      // Wait a frame so the target section has rendered after a route change.
+      requestAnimationFrame(() => {
+        const element = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (element) {
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          element.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+        }
+      });
     } else {
       window.scrollTo(0, 0);
     }
@@ -43,6 +51,7 @@ export default function App() {
   return (
     <Router>
       <ScrollToTop />
+      <Suspense fallback={null}>
       <Routes>
         {/* Full-screen campaign pages: no navbar/footer */}
         <Route path="/reclaimyourtime" element={<Titled title="What Is Manual Work Costing You? | Ajyle AI"><ReclaimYourTime /></Titled>} />
@@ -63,12 +72,15 @@ export default function App() {
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/lets-talk" element={<LetsTalkPage />} />
                   <Route path="/training" element={<TrainingPage />} />
+                  <Route path="/your-ai-team" element={<YourAiTeamPage />} />
+                  <Route path="/terms" element={<TermsPage />} />
                   <Route path="/privacy-policy" element={<Titled title="Privacy Policy | Ajyle AI"><PrivacyPolicy /></Titled>} />
                   {/* Old addresses */}
                   <Route path="/home" element={<Navigate to="/" replace />} />
                   <Route path="/solutions" element={<Navigate to="/pace" replace />} />
                   <Route path="/contact" element={<Navigate to="/lets-talk" replace />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                  {/* Unknown addresses: a real "not found" page (Vercel serves it with a 404 status). */}
+                  <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </div>
               <SiteFooter />
@@ -76,6 +88,7 @@ export default function App() {
           }
         />
       </Routes>
+      </Suspense>
     </Router>
   );
 }

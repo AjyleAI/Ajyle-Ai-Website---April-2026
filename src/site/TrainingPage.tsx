@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { BookButton, Stars, Eyebrow, H2, Lead, Page, TextLink, Tick, section, wrap } from "./ui";
+import { BookButton, Eyebrow, H2, Lead, Page, TextLink, Tick, section, wrap } from "./ui";
+import { TrustpilotReview, type TpReview } from "./kit";
 
 const wins = [
   ["Lead generation that doesn't drain your team", "Outreach emails, LinkedIn messages and follow-ups, drafted and personalised faster, with your team checking each one before it goes."],
@@ -57,10 +58,30 @@ const prices = [
 ];
 
 // Existing approved testimonials, kept word for word.
-const quotes = [
-  { q: "Ade provided our team with some solid hands-on AI training. He is a very good teacher and has completely transformed how the team works today. We've booked him twice now, and will do so again. Highly recommend.", who: "Petrus Van Staden, CEO, Biscuit Pet Care" },
-  { q: "We had an excellent 4-hr AI Build workshop with Ade to quickly bring us up to speed with using AI to save time on daily tasks. With Ade's prepared prompts and Claude skills, Ade helped us train AI with the business context, connecting to email, crm, trello boards, finance apps and more for brilliant results, in the required tone of voice.", who: "Dilawar, Head of IT" },
-  { q: "Our work processes are now completely transformed and Ai enabled thanks to Ade’s coaching and we are ready to level up again thanks to his recent phenomenal workshop. Highly recommend him for both training and consulting services.", who: "Dr. Andrea Taylor-Cummings, CEO & Founder, Performance Coach | TEDx Speaker" },
+// Trustpilot only: word for word, name as on the card, stars, posted date and a
+// link to the review. No job titles or companies. Mark's picks, read 15 Dec 2026.
+const quotes: TpReview[] = [
+  {
+    name: "Petrus Van Staden",
+    rating: 5,
+    role: "Trustpilot, posted 11 Jun 2026",
+    href: "https://uk.trustpilot.com/reviews/6a2ad7bfa69f66571202f845",
+    quote: "Ade provided our team with some solid hands-on AI training. He is a very good teacher and has completely transformed how the team works today. We've booked him twice now, and will do so again. Highly recommend.",
+  },
+  {
+    name: "Melissa",
+    rating: 5,
+    role: "Trustpilot, posted 6 Jun 2026",
+    href: "https://uk.trustpilot.com/reviews/6a242f308a7d341367fd7a77",
+    quote: "Amazing day learning Ai! Ade was great at explaining and breaking things down in simple terms for everyone to understand. He was also very patient when dealing with a room of people at different levels of ai. it was great!",
+  },
+  {
+    name: "Sonia Brown MBE",
+    rating: 4,
+    role: "Trustpilot, posted 11 Dec 2026",
+    href: "https://uk.trustpilot.com/reviews/6b1c302c7b000f2edc3f1fa4",
+    quote: "This was an informative and insightful session which allowed me to understand how to use the AI platform of choice more effectively. Clear instructions and I would highly recommend Ade as a service provider and his training programme to those who want more than a generic overview of AI. Well worth the investment for those looking to take their career or business to the next level.",
+  },
 ];
 
 const faqs = [
@@ -68,7 +89,7 @@ const faqs = [
   ["How is this different from an off-the-shelf AI course?", "An off-the-shelf course is built to be delivered to anyone. Before your session, we learn your industry, your tools, your AI policy and the workflows your team uses. The session is shaped around that."],
   ["What do attendees do during the session?", "They use AI on real tasks, on the tools your team already has. By the end, each person knows how to use those tools, when to reach for them, and what data is safe to work with."],
   ["How does the 30-day check-in work?", "We send a short survey to attendees and to you. We ask what's changed: which tools people use, what's saving time and what still isn't clicking. You get a summary of the results."],
-  ["Is this right for a small team?", "Yes. Half-day sessions for up to 10 people start from £1,200 + VAT, online or in person. A team of three gets the same tailoring as a team of ten, at the same price."],
+  ["Is this right for a small team?", "Yes. Half-day sessions for up to 10 people start from £1,200, online or in person. A team of three gets the same tailoring as a team of ten, at the same price."],
   ["Can you train a much larger group?", "Yes. Some sessions are for several hundred people. Larger groups can have hands-on sessions run across several groups, or an information-led briefing. Get in touch and we'll scope it with you."],
   ["Can we book sessions for different departments?", "Yes. Some organisations run a session for one team first, then bring us back for others. The free call is the place to work out what makes sense."],
   ["How far ahead do I need to book?", "We usually need two to three weeks to shape your session properly. If you have a sooner date in mind, get in touch and we'll tell you what's possible."],
@@ -80,7 +101,7 @@ export default function TrainingPage() {
   return (
     <Page
       title="AI training for teams | Ajyle AI"
-      description="Half-day or full-day AI workshops shaped around your team's tools, workflows and AI policy, with a check-in 30 days later. From £1,200 + VAT, online or in person."
+      description="Half-day or full-day AI workshops shaped around your team's tools, workflows and AI policy, with a check-in 30 days later. From £1,200, online or in person."
     >
       {/* Hero */}
       <section className="py-14 lg:py-[72px]" aria-labelledby="h1">
@@ -95,7 +116,7 @@ export default function TrainingPage() {
             </p>
             <div className="mt-8 flex animate-rise flex-wrap items-center gap-6 [animation-delay:.36s]">
               <BookButton>Book a free call</BookButton>
-              <p className="max-w-[24ch] text-[15px] text-slate">The call is free. Half-day sessions from £1,200 + VAT, online or in person.</p>
+              <p className="max-w-[24ch] text-[15px] text-slate">The call is free. Half-day sessions from £1,200, online or in person.</p>
             </div>
           </div>
           <figure className="animate-rise [animation-delay:.3s]">
@@ -202,7 +223,7 @@ export default function TrainingPage() {
             {prices.map((p) => (
               <article key={p.name} className="flex flex-col border-t-2 border-navy pt-5 md:row-span-5 md:grid md:grid-rows-subgrid md:gap-0">
                 <h3 className="font-display text-lg font-semibold leading-[1.35]">{p.name}</h3>
-                <p className="mt-1 font-display text-[28px] font-semibold tracking-[-0.02em]">{p.price}{p.price.startsWith("From") && <span className="text-base font-medium text-slate"> + VAT</span>}</p>
+                <p className="mt-1 font-display text-[28px] font-semibold tracking-[-0.02em]">{p.price}</p>
                 {p.who ? <p className="text-[17px] text-slate">{p.who}</p> : <span aria-hidden="true" />}
                 <ul className="mt-4 space-y-2.5">
                   {p.items.map((it) => (
@@ -219,7 +240,7 @@ export default function TrainingPage() {
             ))}
           </div>
           <p className="mt-8 max-w-[70ch] text-[17px] text-slate">
-            Online and in person cost the same. For in-person sessions outside London, travel is billed at cost. All prices exclude VAT. Every booking starts with a free call, and you'll get a straight answer on cost before you commit.
+            Online and in person cost the same. For in-person sessions outside London, travel is billed at cost. Every booking starts with a free call, and you'll get a straight answer on cost before you commit.
           </p>
           <div className="mt-8"><BookButton>Book a free call</BookButton></div>
         </div>
@@ -230,26 +251,12 @@ export default function TrainingPage() {
         <div className={wrap}>
           <Eyebrow>What clients say</Eyebrow>
           <H2 id="q-h">What they said after.</H2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {quotes.map((q) => {
-              const [name, ...rest] = q.who.split(", ");
-              const initials = name.replace(/^Dr\.\s*/, "").split(" ").filter(Boolean).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
-              return (
-                <figure key={q.who} className="relative flex flex-col overflow-hidden rounded-lg border border-line-strong bg-white px-7 pt-8 pb-7">
-                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal to-green" />
-                  <span aria-hidden="true" className="h-8 bg-gradient-to-r from-teal to-green bg-clip-text font-display text-[64px] font-bold leading-[0.9] text-transparent">{"\u201c"}</span>
-                  <Stars />
-                  <blockquote className="mt-3.5 mb-6 text-[17px] italic leading-[1.65] text-navy">{q.q}</blockquote>
-                  <figcaption className="mt-auto flex items-center gap-3 border-t border-line pt-4">
-                    <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-full bg-navy font-display text-[15px] font-semibold text-white">{initials}</span>
-                    <span>
-                      <b className="block font-display text-[17px] font-semibold">{name}</b>
-                      {rest.length > 0 && <span className="block text-sm text-slate">{rest.join(", ")}</span>}
-                    </span>
-                  </figcaption>
-                </figure>
-              );
-            })}
+          <div className="mt-10 grid items-stretch gap-6 md:grid-cols-3">
+            {quotes.map((r) => (
+              <div key={r.name}>
+                <TrustpilotReview r={r} />
+              </div>
+            ))}
           </div>
         </div>
       </section>

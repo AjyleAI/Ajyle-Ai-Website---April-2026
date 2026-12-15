@@ -1,10 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { BOOKING_URL } from "../constants";
+import { bookHref } from "../constants";
 
 export const TRUSTPILOT_URL = "https://uk.trustpilot.com/review/ajyle.ai";
-// Discovery Workshop entry price. Provisional until the PACE commercial layer is set.
-export const WORKSHOP_PRICE = "From £750";
 
 export const wrap = "mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-12";
 export const section = "py-14 lg:py-[72px]";
@@ -14,7 +12,7 @@ export function Page({ title, description, children }: { title: string; descript
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   }, [title, description]);
-  return <main className="bg-white pt-[72px] font-sans-brand text-[17px] leading-[1.7] text-navy antialiased">{children}</main>;
+  return <main id="main" tabIndex={-1} className="bg-white pt-[72px] outline-none font-sans-brand text-[17px] leading-[1.7] text-navy antialiased">{children}</main>;
 }
 
 export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
@@ -43,32 +41,69 @@ const Arrow = () => (
   </svg>
 );
 
-export function BookButton({ children = "Book a free call" }: { children?: ReactNode }) {
+// Shown to screen readers on every link that opens a new tab.
+export const NewTab = () => <span className="sr-only"> (opens in a new tab)</span>;
+
+export function BookButton({
+  children = "Book a free call",
+  src,
+  extra,
+  block = false,
+}: {
+  children?: ReactNode;
+  src?: string;
+  extra?: Record<string, string>;
+  block?: boolean;
+}) {
   return (
     <a
-      href={BOOKING_URL}
+      href={bookHref(src, extra)}
       target="_blank"
       rel="noopener noreferrer"
-      className="group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded bg-green px-7 font-display text-base font-semibold text-navy no-underline transition-colors hover:bg-green-dark focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-navy"
+      className={`group ${block ? "flex w-full min-h-[48px]" : "inline-flex min-h-[52px]"} items-center justify-center gap-2.5 rounded bg-green px-7 font-display text-base font-semibold text-navy no-underline transition-colors hover:bg-green-dark focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-navy`}
     >
       {children}
-      <Arrow />
+      {!block && <Arrow />}
+      <NewTab />
     </a>
   );
 }
 
-export function TextLink({ to, children, external = false }: { to: string; children: ReactNode; external?: boolean }) {
-  const cls =
-    "inline-block border-b-2 border-teal pt-[13px] pb-1 font-display text-[15px] font-semibold leading-[1.7] text-navy no-underline transition-colors hover:border-navy focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-navy";
+export function TextLink({
+  to,
+  children,
+  external = false,
+  onDark = false,
+  track,
+  ariaLabel,
+}: {
+  to: string;
+  children: ReactNode;
+  external?: boolean;
+  onDark?: boolean;
+  track?: string;
+  ariaLabel?: string;
+}) {
+  const cls = `inline-block border-b-2 border-teal pt-[13px] pb-1 font-display text-[15px] font-semibold leading-[1.7] no-underline transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 ${
+    onDark ? "text-white hover:border-white focus-visible:outline-white" : "text-navy hover:border-navy focus-visible:outline-navy"
+  }`;
   if (external || to.startsWith("http")) {
     return (
-      <a href={to} target="_blank" rel="noopener noreferrer" className={cls}>
+      <a href={to} target="_blank" rel="noopener noreferrer" className={cls} data-track={track} aria-label={ariaLabel}>
+        {children}
+        <NewTab />
+      </a>
+    );
+  }
+  if (to.startsWith("#") || to.startsWith("/academy")) {
+    return (
+      <a href={to} className={cls} data-track={track} aria-label={ariaLabel}>
         {children}
       </a>
     );
   }
   return (
-    <Link to={to} className={cls}>
+    <Link to={to} className={cls} data-track={track} aria-label={ariaLabel}>
       {children}
     </Link>
   );
@@ -87,7 +122,7 @@ export function Tick({ size = "md" }: { size?: "sm" | "md" }) {
 
 export function Stars() {
   return (
-    <span className="tracking-[2px] text-[#00B67A]" aria-label="5 out of 5 stars">
+    <span role="img" className="tracking-[2px] text-[#00B67A]" aria-label="5 out of 5 stars">
       ★★★★★
     </span>
   );

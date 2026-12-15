@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { BookButton, Eyebrow, H2, Lead, Stars, TextLink, Tick, TRUSTPILOT_URL, WORKSHOP_PRICE, section, wrap } from "./ui";
+import { BookButton, Eyebrow, H2, Lead, NewTab, Stars, TextLink, Tick, TRUSTPILOT_URL, section, wrap } from "./ui";
+import { StarsImg } from "./kit";
 
 /* ---------- PACE ring (echoes the logo's arcs) ---------- */
 const NAMES = ["Prepare", "Act", "Check", "Embed"];
 const LETTERS = ["P", "A", "C", "E"];
 
-export function PaceRing({ lit, label }: { lit: number; label: string }) {
+// startDeg -90 puts Prepare top right (existing pages); -180 puts it top left (homepage design, 14 Dec 2026).
+export function PaceRing({ lit, label, startDeg = -90 }: { lit: number; label: string; startDeg?: number }) {
   const c = 200, r = 150, gap = 9;
   const rad = (d: number) => (d * Math.PI) / 180;
   return (
@@ -17,9 +19,9 @@ export function PaceRing({ lit, label }: { lit: number; label: string }) {
         </linearGradient>
       </defs>
       {NAMES.map((name, i) => {
-        const a0 = rad(-90 + i * 90 + gap), a1 = rad(-90 + (i + 1) * 90 - gap), am = rad(-90 + i * 90 + 45);
+        const a0 = rad(startDeg + i * 90 + gap), a1 = rad(startDeg + (i + 1) * 90 - gap), am = rad(startDeg + i * 90 + 45);
         const d = `M${c + r * Math.cos(a0)} ${c + r * Math.sin(a0)} A${r} ${r} 0 0 1 ${c + r * Math.cos(a1)} ${c + r * Math.sin(a1)}`;
-        const ag = rad(-90 + (i + 1) * 90);
+        const ag = rad(startDeg + (i + 1) * 90);
         return (
           <g key={name}>
             <path d={d} fill="none" strokeWidth={14} strokeLinecap="round" stroke={i < lit ? "url(#paceGrad)" : "#DDE4EF"} style={{ transition: "stroke .5s" }} />
@@ -224,16 +226,35 @@ export function NotYet() {
   );
 }
 
-/* ---------- Reviews (editorial pull quotes) ---------- */
-// Word for word from Trustpilot (or the previous site's approved testimonials). Never edit a reviewer's words.
-export type Review = { text: string; name: string; who?: string };
+/* ---------- Reviews (editorial pull quotes, /about) ---------- */
+// Trustpilot only: word for word from uk.trustpilot.com/review/ajyle.ai, with the
+// name as on the card, stars, posted date and a link to the review. No job titles
+// or companies. Mark's picks, read from the live page 15 Dec 2026.
+export type Review = { text: string; name: string; rating: number; posted: string; href: string };
 
 export const REVIEWS: Review[] = [
-  { text: "Ade provided our team with some solid hands-on AI training. He is a very good teacher and has completely transformed how the team works today. We've booked him twice now, and will do so again. Highly recommend.", name: "Petrus Van Staden", who: "CEO, Biscuit Pet Care" },
-  { text: "We had an excellent 4-hr AI Build workshop with Ade to quickly bring us up to speed with using AI to save time on daily tasks. With Ade's prepared prompts and Claude skills, Ade helped us train AI with the business context, connecting to email, crm, trello boards, finance apps and more for brilliant results, in the required tone of voice.", name: "Dilawar", who: "Head of IT" },
-  { text: "Our work processes are now completely transformed and Ai enabled thanks to Ade\u2019s coaching and we are ready to level up again thanks to his recent phenomenal workshop. Highly recommend him for both training and consulting services.", name: "Dr. Andrea Taylor-Cummings", who: "CEO & Founder, Performance Coach | TEDx Speaker" },
+  {
+    text: "In just under 2 years, Ade has enabled me to go from AI novice to now actually teaching others how to utilise AI. I joined Ade's free session initially, then his Bootcamp and then the membership group. At each stage I've got great value and always come away with new knowledge and understanding.",
+    name: "Kay",
+    rating: 5,
+    posted: "5 Aug 2026",
+    href: "https://uk.trustpilot.com/reviews/6a7352350f9f05ebe3ff78c0",
+  },
+  {
+    text: "Ade is our Ai guru. He generously shares his knowledge, challenging mindsets to help us overcome fears of embracing new technology then showing us step by step how to use it effectively. Our work processes are now completely transformed and Ai enabled thanks to Ade\u2019s coaching and we are ready to level up again thanks to his recent phenomenal workshop. Highly recommend him for both training and consulting services.",
+    name: "Andrea Taylor-Cummings",
+    rating: 5,
+    posted: "5 Jun 2025",
+    href: "https://uk.trustpilot.com/reviews/6841a1aa478aba3a2f7e2dc6",
+  },
+  {
+    text: "From being very skeptical of AI to seeing it as a very useful tool to help with life. From having no business ideas to so many! Ade is so approachable and makes time to help with challenges. I have enjoyed learning new things to help me be more productive and advance with life goals. Would recommend 100%",
+    name: "Lk",
+    rating: 5,
+    posted: "17 Aug 2026",
+    href: "https://uk.trustpilot.com/reviews/6a835e9dee2a3f89a70705b1",
+  },
 ];
-
 
 export function Reviews({ reviews = REVIEWS }: { reviews?: Review[] }) {
   return (
@@ -246,19 +267,33 @@ export function Reviews({ reviews = REVIEWS }: { reviews?: Review[] }) {
         <a href={TRUSTPILOT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-slate no-underline hover:text-navy">
           <span aria-hidden="true" className="inline-grid h-4 w-4 place-items-center bg-[#00B67A] text-[11px] text-white">{"\u2605"}</span>
           Read every review on Trustpilot
+          <NewTab />
         </a>
       </div>
       <div className="mt-10">
         {reviews.map((r) => (
           <figure key={r.name} className="grid gap-4 border-t border-line py-8 last:border-b md:grid-cols-[260px_1fr] md:gap-16">
             <figcaption>
-              <Stars />
+              <StarsImg rating={r.rating} />
               <b className="mt-2 block font-display text-[17px] font-semibold">{r.name}</b>
-              {r.who && <span className="mt-0.5 block text-sm text-slate">{r.who}</span>}
+              <span className="mt-0.5 block text-sm text-slate">Trustpilot, posted {r.posted}</span>
             </figcaption>
-            <blockquote className="max-w-[62ch] border-l-[3px] border-teal pl-6 text-[17px] italic leading-[1.65] md:pl-7">
-              {r.text}
-            </blockquote>
+            <div>
+              <blockquote className="max-w-[62ch] border-l-[3px] border-teal pl-6 text-[17px] italic leading-[1.65] md:pl-7">
+                {r.text}
+              </blockquote>
+              <div className="pl-6 md:pl-7">
+                <a
+                  href={r.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block border-b-2 border-teal pt-[13px] pb-1 font-display text-[15px] font-semibold leading-[1.7] text-navy no-underline transition-colors hover:border-navy focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-navy"
+                >
+                  Read the full review<span className="sr-only"> by {r.name} on Trustpilot</span>
+                  <NewTab />
+                </a>
+              </div>
+            </div>
           </figure>
         ))}
       </div>
@@ -266,29 +301,9 @@ export function Reviews({ reviews = REVIEWS }: { reviews?: Review[] }) {
   );
 }
 
-/* ---------- Founder + reviews ---------- */
-export function Founder() {
-  return (
-    <section className={section} id="about" aria-labelledby="f-h">
-      <div className={wrap}>
-        <div className="grid items-center gap-10 md:grid-cols-[4fr_8fr] md:gap-16">
-          <img src="/ade-portrait.jpg" alt="Portrait of Ade Shokoya, founder of Ajyle AI" width={720} height={900} loading="lazy" className="aspect-[4/5] w-full max-w-[300px] rounded object-cover object-[50%_25%] md:max-w-none" />
-          <div>
-            <Eyebrow>Who leads the work</Eyebrow>
-            <H2 id="f-h">Ade Shokoya</H2>
-            <p className="mt-4 max-w-[44ch] text-slate">Ade has spent over 20 years helping organisations change how they work. Since 2024, all his work has been on AI.</p>
-            <p className="mt-4 max-w-[44ch] text-slate">He works alongside your team, in plain English, on the processes you actually run.</p>
-            <TextLink to="/about">More about Ade</TextLink>
-          </div>
-        </div>
-        <Reviews />
-      </div>
-    </section>
-  );
-}
-
 /* ---------- How to start ---------- */
-export function Start({ workshopLead = "" }: { workshopLead?: string }) {
+// The free call is the one front door (Ade, 15 Dec 2026: Discovery Workshop removed).
+export function Start() {
   return (
     <section className={`bg-cloud ${section}`} id="start" aria-labelledby="s-h">
       <div className={`${wrap} grid items-start gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16`}>
@@ -300,22 +315,12 @@ export function Start({ workshopLead = "" }: { workshopLead?: string }) {
             <BookButton />
           </div>
         </div>
-        <ol className="relative list-none pl-11">
-          <span className="absolute top-3.5 bottom-3.5 left-[11px] w-0.5 bg-gradient-to-b from-teal to-green" aria-hidden="true" />
-          {[
-            { k: "First", h: "A free 30-minute call", p: "Free", t: "We listen, ask a few questions and give you an honest answer on whether we can help." },
-            { k: "Then, if it fits", h: "A Discovery Workshop", p: WORKSHOP_PRICE, t: `${workshopLead}Together we pick the first process and agree what good looks like.` },
-          ].map((s, i) => (
-            <li key={s.h} className={`relative ${i === 0 ? "pb-7" : ""}`}>
-              <span className="absolute top-1 -left-11 h-6 w-6 rounded-full border-[2.5px] border-navy bg-white" aria-hidden="true" />
-              <span className="font-display text-sm font-semibold text-slate">{s.k}</span>
-              <h3 className="mt-1.5 mb-2 flex flex-wrap justify-between gap-4 font-display text-[22px] font-semibold leading-[1.3]">
-                {s.h} <span className="text-lg">{s.p}</span>
-              </h3>
-              <p className="max-w-[46ch] text-slate">{s.t}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="rounded border border-line-strong bg-white p-6">
+          <h3 className="mb-2 flex flex-wrap justify-between gap-4 font-display text-[22px] font-semibold leading-[1.3]">
+            A free 30-minute call <span className="text-lg">Free</span>
+          </h3>
+          <p className="max-w-[46ch] text-slate">We listen, ask a few questions and give you an honest answer on whether we can help.</p>
+        </div>
       </div>
     </section>
   );

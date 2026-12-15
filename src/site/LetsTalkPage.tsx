@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { BookButton, Eyebrow, H2, Page, WORKSHOP_PRICE, section, wrap } from "./ui";
+import { BookButton, Eyebrow, H2, Page, section, wrap } from "./ui";
 
 const steps = [
   ["We listen first.", "You tell us what's going on, and what you've already tried."],
@@ -72,13 +72,6 @@ export default function LetsTalkPage() {
                 </li>
               ))}
             </ol>
-            <div className="mt-6 rounded border border-line-strong bg-white p-6">
-              <span className="font-display text-sm font-semibold text-slate">Then, if it fits</span>
-              <h3 className="mt-1.5 mb-2 flex flex-wrap justify-between gap-4 font-display text-[22px] font-semibold leading-[1.3]">
-                A Discovery Workshop <span className="text-lg">{WORKSHOP_PRICE}</span>
-              </h3>
-              <p className="text-slate">Together we pick the first process and agree what good looks like.</p>
-            </div>
           </div>
         </div>
       </section>

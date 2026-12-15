@@ -10,7 +10,7 @@ export default function PrivacyPolicy() {
   };
 
   return (
-    <main className="bg-white pt-[72px] font-sans-brand text-[17px] leading-[1.7] text-navy antialiased [&_strong]:font-semibold">
+    <main id="main" tabIndex={-1} className="bg-white pt-[72px] outline-none font-sans-brand text-[17px] leading-[1.7] text-navy antialiased [&_strong]:font-semibold">
       <div className="mx-auto w-full max-w-[1240px] px-4 py-14 sm:px-6 lg:px-12 lg:py-[72px]">
         <motion.div {...fadeIn} className="max-w-[760px]">
           <h1 className="mb-6 font-display text-[clamp(40px,5.6vw,72px)] font-semibold leading-[1.04] tracking-[-0.035em]">Privacy Policy</h1>
@@ -25,7 +25,7 @@ export default function PrivacyPolicy() {
             </p>
             <div className="mt-6 rounded border border-line-strong bg-cloud p-6">
               <p className="mb-1 font-display font-semibold">ALC Limited</p>
-              <p className="text-slate">26 Station Road, Barnet, EN5 1QW, United Kingdom</p>
+              <p className="text-slate">26 Station Road, New Barnet, EN5 1QW, United Kingdom</p>
               <p className="mt-2 font-semibold">Email: info@ajyle.ai</p>
             </div>
           </section>
