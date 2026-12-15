@@ -159,11 +159,12 @@ export const REVIEWS = {
     quote:
       "Ade provided our team with some solid hands-on AI training. He is a very good teacher and has completely transformed how the team works today. We've booked him twice now, and will do so again. Highly recommend.",
   },
-  // Consented wording (Ade's decision). Differs from her live review, so it shows
-  // her name only, with no date, Trustpilot label or link. Stars on, 5 (her real
-  // Trustpilot rating): Ade, 15 Dec 2026.
+  // Her live review opens "Brother Ade teaches..."; the honorific is dropped with
+  // her consent (Ade's decision, confirmed 15 Dec 2026). Everything else is word for word.
   theresa: {
     name: "Theresa",
+    role: "Trustpilot, posted 17 Aug 2026",
+    href: "https://uk.trustpilot.com/reviews/6a83740fb3753f07903d9f64",
     quote: "Ade teaches like someone who genuinely wants you to build, not just watch. Practical, generous, and no hype.",
   },
 };

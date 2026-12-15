@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BookButton, Eyebrow, H2, Lead, NewTab, Stars, TextLink, Tick, TRUSTPILOT_URL, section, wrap } from "./ui";
-import { StarsImg } from "./kit";
+import { TrustpilotReview } from "./kit";
 
 /* ---------- PACE ring (echoes the logo's arcs) ---------- */
 const NAMES = ["Prepare", "Act", "Check", "Embed"];
@@ -270,31 +270,12 @@ export function Reviews({ reviews = REVIEWS }: { reviews?: Review[] }) {
           <NewTab />
         </a>
       </div>
-      <div className="mt-10">
+      {/* Same card as every other review on the site (Ade, 15 Dec 2026). */}
+      <div className="mt-10 grid items-stretch gap-6 md:grid-cols-3">
         {reviews.map((r) => (
-          <figure key={r.name} className="grid gap-4 border-t border-line py-8 last:border-b md:grid-cols-[260px_1fr] md:gap-16">
-            <figcaption>
-              <StarsImg rating={r.rating} />
-              <b className="mt-2 block font-display text-[17px] font-semibold">{r.name}</b>
-              <span className="mt-0.5 block text-sm text-slate">Trustpilot, posted {r.posted}</span>
-            </figcaption>
-            <div>
-              <blockquote className="max-w-[62ch] border-l-[3px] border-teal pl-6 text-[17px] italic leading-[1.65] md:pl-7">
-                {r.text}
-              </blockquote>
-              <div className="pl-6 md:pl-7">
-                <a
-                  href={r.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block border-b-2 border-teal pt-[13px] pb-1 font-display text-[15px] font-semibold leading-[1.7] text-navy no-underline transition-colors hover:border-navy focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-navy"
-                >
-                  Read the full review<span className="sr-only"> by {r.name} on Trustpilot</span>
-                  <NewTab />
-                </a>
-              </div>
-            </div>
-          </figure>
+          <div key={r.name}>
+            <TrustpilotReview r={{ name: r.name, rating: r.rating, role: `Trustpilot, posted ${r.posted}`, href: r.href, quote: r.text }} />
+          </div>
         ))}
       </div>
     </div>
