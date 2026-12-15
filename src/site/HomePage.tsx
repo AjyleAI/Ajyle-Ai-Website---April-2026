@@ -310,7 +310,7 @@ export default function HomePage() {
           <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2">
             <TrustpilotReview r={REVIEWS.dilawar} />
             <div>
-              <QuoteCard quote={REVIEWS.theresa.quote} name={REVIEWS.theresa.name} stars={false} />
+              <QuoteCard quote={REVIEWS.theresa.quote} name={REVIEWS.theresa.name} rating={5} />
             </div>
           </div>
         </div>

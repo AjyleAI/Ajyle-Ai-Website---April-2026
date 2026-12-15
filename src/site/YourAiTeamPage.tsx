@@ -442,7 +442,7 @@ export default function YourAiTeamPage() {
             </div>
           </div>
           <div className="max-w-[520px]">
-            <QuoteCard quote={REVIEWS.theresa.quote} name={REVIEWS.theresa.name} stars={false} />
+            <QuoteCard quote={REVIEWS.theresa.quote} name={REVIEWS.theresa.name} rating={5} />
           </div>
         </div>
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-[linear-gradient(90deg,#00A6FB,#00C853)]" />

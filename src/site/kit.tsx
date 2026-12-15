@@ -93,12 +93,16 @@ export function QuoteCard({
   role,
   stars = true,
   rating = 5,
+  link,
 }: {
   quote: string;
   name: string;
   role?: string;
   stars?: boolean;
   rating?: number;
+  // Shown inside the card, under the name and date, so side-by-side cards
+  // stay the same height (Ade, 15 Dec 2026).
+  link?: { href: string; label: string };
 }) {
   return (
     <figure className="relative m-0 flex h-full flex-col overflow-hidden rounded-lg border border-line-strong bg-white px-7 pt-8 pb-7 text-navy">
@@ -115,6 +119,17 @@ export function QuoteCard({
         <span>
           <b className="block font-display text-[17px] font-semibold">{name}</b>
           {role && <span className="block text-sm text-slate">{role}</span>}
+          {link && (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex min-h-[24px] items-center border-b-2 border-teal font-display text-[15px] font-semibold leading-[1.5] text-navy no-underline transition-colors hover:border-navy focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-navy"
+            >
+              Read the full review<span className="sr-only">{link.label}</span>
+              <NewTab />
+            </a>
+          )}
         </span>
       </figcaption>
     </figure>
@@ -145,7 +160,8 @@ export const REVIEWS = {
       "Ade provided our team with some solid hands-on AI training. He is a very good teacher and has completely transformed how the team works today. We've booked him twice now, and will do so again. Highly recommend.",
   },
   // Consented wording (Ade's decision). Differs from her live review, so it shows
-  // her name only: no stars, no date, no Trustpilot label or link.
+  // her name only, with no date, Trustpilot label or link. Stars on, 5 (her real
+  // Trustpilot rating): Ade, 15 Dec 2026.
   theresa: {
     name: "Theresa",
     quote: "Ade teaches like someone who genuinely wants you to build, not just watch. Practical, generous, and no hype.",
@@ -156,20 +172,13 @@ export type TpReview = { name: string; role: string; href: string; quote: string
 
 export function TrustpilotReview({ r }: { r: TpReview }) {
   return (
-    <div className="flex h-full flex-col">
-      <QuoteCard quote={r.quote} name={r.name} role={r.role} rating={r.rating ?? 5} />
-      <div>
-        <a
-          href={r.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block border-b-2 border-teal pt-[13px] pb-1 font-display text-[15px] font-semibold leading-[1.7] text-navy no-underline transition-colors hover:border-navy focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-navy"
-        >
-          Read the full review<span className="sr-only"> by {r.name} on Trustpilot</span>
-          <NewTab />
-        </a>
-      </div>
-    </div>
+    <QuoteCard
+      quote={r.quote}
+      name={r.name}
+      role={r.role}
+      rating={r.rating ?? 5}
+      link={{ href: r.href, label: ` by ${r.name} on Trustpilot` }}
+    />
   );
 }
 
