@@ -124,7 +124,7 @@ export default function HomePage() {
               <p>I'm a single co-parent of three boys. They'd ask for time with me, and I'd be caught up in work. When I'd finally come down for a movie, they'd be asleep on the couch. At times like that, I felt like I'd let them down. I was so busy building a better future for them, I was missing the present.</p>
               <p>I was pushing hard in the business and doing everything myself. Even with AI, the back-and-forth still ate my time.</p>
               <p>So I built my own AI team. Now I dictate from my phone, and the team handles proposals, emails, invoicing, website builds, legal drafts, you name it. I check it all at a set time.</p>
-              <p>I get over 60 hours a month back. I'm less stressed, I feel better in myself, and I'm there for my sons. Roller coasters, hours on the PlayStation, movies on the couch, creating memories together. They're teenagers now, so this time matters.</p>
+              <p>I get over 60 hours a month back. I'm less stressed, I feel better in myself, and I'm there for my sons. Roller coasters, walks in nature, movies on the couch, creating memories together. They're teenagers now, so this time matters.</p>
               <p>If you're stretched thin and your evenings still disappear into boring, repetitive jobs that eat your time, energy and headspace, I get it. It doesn't have to stay that way.</p>
             </div>
           </div>
