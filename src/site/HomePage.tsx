@@ -120,16 +120,13 @@ export default function HomePage() {
             <Eyebrow>My story</Eyebrow>
             <H2 id="why-h">Why I work this way</H2>
             <div className="mt-6 max-w-[62ch] space-y-4 text-[17px] leading-[1.7] text-grey-dark">
-              <p>Have you ever promised the people you love you'd be there, then got pulled back into work?</p>
-              <p>
-                I'm a single co-parent of three boys, and there have been many times they wanted quality time with me and I was too caught up in work. When I was ready, I'd come down to watch a movie and they'd be asleep on the couch. I felt like I'd let them down.
-              </p>
-              <p>
-                I was doing everything myself, and even with AI, the back-and-forth still took a lot of my time. So I built my own AI team. Now I dictate from my phone, my AI team handles proposals, emails and invoicing, and I check it all at a set time. I get over 60 hours a month back, and I'm fully present: movies on the couch, PlayStation with the boys. They're teenagers now, so it's an important time.
-              </p>
-              <p>If that sounds like your evenings, I get it. It doesn't have to stay that way.</p>
+              <p>Have you ever meant to be there for the people you love, then got pulled back into work?</p>
+              <p>I'm a single co-parent of three boys. They'd ask for time with me, and I'd be caught up in work. When I'd finally come down for a movie, they'd be asleep on the couch. At times like that, I felt like I'd let them down. I was so busy building a better future for them, I was missing the present.</p>
+              <p>I was pushing hard in the business and doing everything myself. Even with AI, the back-and-forth still ate my time.</p>
+              <p>So I built my own AI team. Now I dictate from my phone, and the team handles proposals, emails, invoicing, website builds, legal drafts, you name it. I check it all at a set time.</p>
+              <p>I get over 60 hours a month back. I'm less stressed, I feel better in myself, and I'm there for my sons. Roller coasters, hours on the PlayStation, movies on the couch, creating memories together. They're teenagers now, so this time matters.</p>
+              <p>If you're stretched thin and your evenings still disappear into boring, repetitive jobs that eat your time, energy and headspace, I get it. It doesn't have to stay that way.</p>
             </div>
-            <p className="mt-6 text-[15px] font-semibold text-navy">Ajyle AI is me and my AI team.</p>
           </div>
           <div className="min-w-0 lg:order-1">
             {/* AI-edited for lighting (design system Imagery). Kept unaltered so its content credentials stay intact. */}
@@ -144,7 +141,7 @@ export default function HomePage() {
             />
             <div className="mt-8">
               <QuoteCard
-                quote="I'm fully present: movies on the couch, PlayStation with the boys. They're teenagers now, so it's an important time."
+                quote="I was so busy building a better future for them, I was missing the present."
                 name="Ade Shokoya"
                 stars={false}
               />
